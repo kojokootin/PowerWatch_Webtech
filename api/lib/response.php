@@ -1,9 +1,15 @@
 <?php
 
+<<<<<<< HEAD
 header('Content-Type: application/json');
 
 function ok($data) {
     http_response_code(200);
+=======
+function ok($data = []) {
+    http_response_code(200);
+    header('Content-Type: application/json');
+>>>>>>> 244828c (push)
 
     echo json_encode([
         'ok' => true,
@@ -15,6 +21,10 @@ function ok($data) {
 
 function fail($message, $status = 400, $field = null) {
     http_response_code($status);
+<<<<<<< HEAD
+=======
+    header('Content-Type: application/json');
+>>>>>>> 244828c (push)
 
     $response = [
         'ok' => false,
