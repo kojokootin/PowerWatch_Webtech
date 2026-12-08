@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome back | PowerWatch</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="auth-page">
+        <section class="auth-visual">
+            <a class="brand" href="login.php">
+                <span>PowerWatch <small>BY EWIA</small></span>
+            </a>
+            <div class="auth-message">
+                <h1>See your energy more clearly.</h1>
+                <p>Track electricity use and understand your biggest energy consumers.</p>
+            </div>
+        </section>
+        <section class="auth-form-side" aria-labelledby="loginHeading">
+            <div class="auth-form">
+                <h2 id="loginHeading">Welcome back</h2>
+                <form id="powerwatchLoginForm" action="api/auth/login.php" method="post">
+                    <div class="field">
+                        <label for="loginEmail">Email address</label>
+                        <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+                    </div>
+                    <div class="field">
+                        <label for="loginPassword">Password</label>
+                        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <p id="loginError" role="alert"></p>
+                    <button class="btn" type="submit">Sign in →</button>
+                </form>
+                <noscript><p>Enable JavaScript to sign in.</p></noscript>
+                <div class="auth-switch">
+                    New to PowerWatch? <a href="signup.php">Create an account</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+        const signInForm = document.getElementById('powerwatchLoginForm');
+        const errorMessage = document.getElementById('loginError');
+        const submitButton = signInForm.querySelector('button[type="submit"]');
+
+        signInForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorMessage.textContent = '';
+            submitButton.disabled = true;
+
+            const fields = new FormData(signInForm);
+            const credentials = {
+                email: fields.get('email').trim(),
+                password: fields.get('password')
+            };
+
+            try {
+                const response = await fetch(signInForm.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(credentials)
+                });
+                const result = await response.json();
+
+                if (response.ok && result.ok === true) {
+                    window.location.assign('dashboard.php');
+                    return;
+                }
+
+                errorMessage.textContent = result.error || 'Sign-in failed. Please try again.';
+            } catch {
+                errorMessage.textContent = 'The sign-in service is unavailable. Please try again.';
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

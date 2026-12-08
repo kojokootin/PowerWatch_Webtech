@@ -1,0 +1,180 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1c2b25;
+    background: #f5f7f5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.auth-page {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.auth-visual,
+.auth-form-side {
+    padding: clamp(2rem, 6vw, 6rem);
+}
+
+.auth-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    color: #fff;
+    background: linear-gradient(145deg, #153d35, #235c49);
+}
+
+.brand {
+    align-self: flex-start;
+    color: inherit;
+    font-size: 1.25rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.brand small {
+    display: block;
+    margin-top: .3rem;
+    color: #b4e4d2;
+    font-size: .65rem;
+    letter-spacing: .2em;
+}
+
+.auth-message {
+    margin-block: auto;
+}
+
+.auth-message h1 {
+    max-width: 12ch;
+    margin: 0 0 1rem;
+    font-size: clamp(2.5rem, 5.8vw, 5rem);
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -.055em;
+}
+
+.auth-message p {
+    max-width: 34ch;
+    margin: 0;
+    color: #dcf0e7;
+    line-height: 1.6;
+}
+
+.auth-form-side {
+    display: grid;
+    place-items: center;
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 26rem;
+}
+
+.auth-form h2 {
+    margin: 0 0 1.75rem;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -.04em;
+}
+
+.field {
+    display: grid;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.field label {
+    font-weight: 650;
+}
+
+.field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem;
+    border: 1px solid #879d92;
+    border-radius: .5rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid #26836b;
+    outline-offset: 3px;
+}
+
+.brand:focus-visible {
+    outline-color: #b4e4d2;
+}
+
+.btn {
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem 1rem;
+    border: 0;
+    border-radius: .5rem;
+    color: #fff;
+    background: #17644f;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+    background: #124c3d;
+}
+
+.btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+#loginError {
+    margin: 0;
+    color: #9f251a;
+    font-size: .95rem;
+}
+
+#loginError:not(:empty) {
+    margin-bottom: 1rem;
+}
+
+.auth-switch {
+    margin-top: 1.5rem;
+    line-height: 1.5;
+}
+
+.auth-switch a {
+    color: #17644f;
+    font-weight: 700;
+    text-underline-offset: .2em;
+}
+
+@media (max-width: 720px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .auth-visual {
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .auth-message h1 {
+        max-width: 18ch;
+        font-size: clamp(1.8rem, 7vw, 2.5rem);
+    }
+
+    .auth-form-side {
+        align-items: start;
+        padding: 2rem 1.5rem;
+    }
+}
