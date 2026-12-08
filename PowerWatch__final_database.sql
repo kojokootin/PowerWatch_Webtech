@@ -24,6 +24,12 @@ CREATE TABLE settings (
   user_id        INT UNSIGNED  NOT NULL,        -- PK and FK: enforces one row per user
   tariff_per_kwh DECIMAL(8,4)  NOT NULL DEFAULT 0.0000,   -- cedis per kWh
   monthly_budget DECIMAL(10,2) NOT NULL DEFAULT 0.00,     -- cedis per month
+  opening_credit DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  opening_credit_at DATETIME NULL,
+  usual_topup_amount DECIMAL(10,2) NULL,
+  usual_topup_days SMALLINT NULL,
+  
+  
   updated_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id),
   CONSTRAINT fk_settings_user FOREIGN KEY (user_id)
@@ -79,3 +85,4 @@ INSERT INTO tips (title, body) VALUES
 
 -- Sample data and the 2 test accounts come in a separate seed script
 -- (passwords must be hashed with PHP password_hash, so they are not typed in here).
+ 
