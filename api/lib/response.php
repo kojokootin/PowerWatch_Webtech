@@ -2,7 +2,14 @@
 
 header('Content-Type: application/json');
 
-function ok($data) {
+/**
+ * XAMPP's shared php.ini sets serialize_precision=100, which makes json_encode
+ * print 69.6 as 69.599999999999994315658113919198513031005859375. Shortest
+ * round-trip output (-1) keeps the JSON contract readable for the front end.
+ */
+ini_set('serialize_precision', '-1');
+
+function ok($data = null) {
     http_response_code(200);
 
     echo json_encode([

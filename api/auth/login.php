@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     loginResponse(405, ['ok' => false, 'error' => 'Use POST to sign in.']);
 }
 
+
 $input = json_decode(file_get_contents('php://input'), true);
 $email = $input['email'] ?? null;
 $password = $input['password'] ?? null;
