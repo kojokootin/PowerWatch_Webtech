@@ -62,7 +62,24 @@ VALUES
 (1, 100.00, '2026-11-20', NULL);
 
 
--- 6. Electricity-saving tips
+-- 6. Ama's appliances (task 10.1). Estimates only: one meter cannot tell which
+-- appliance used what. Fridge: 150 W x 24 h / 1000 = 3.6 kWh a day.
+INSERT INTO appliances (user_id, name, category, rated_power_w, hours_per_day, quantity)
+VALUES
+(1, 'Fridge', 'cooling', 150, 24.0, 1),
+(1, 'Ceiling fan', 'cooling', 75, 8.0, 3),
+(1, 'LED bulb', 'lighting', 9, 5.0, 6);
+
+
+-- 7. Two unpaired readers, so the demo can pair one (task 10.3).
+-- user_id is NULL until somebody pairs them.
+INSERT INTO devices (device_code, api_key_hash, user_id)
+VALUES
+('PW-4K7Q2M', NULL, NULL),
+('PW-9T3B8X', NULL, NULL);
+
+
+-- 8. Electricity-saving tips
 INSERT INTO tips (title, body)
 VALUES
 ('Switch off unused appliances', 'Turn off appliances and lights when they are not in use to reduce unnecessary electricity consumption.'),
