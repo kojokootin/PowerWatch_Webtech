@@ -102,6 +102,10 @@ All paths start at `api/`.
 | POST | `tracker/meter-reading.php` | Yes | `meterKwh`, `readingDate`, `note` | `{readingId, kwh, readingDate, usedSinceLastKwh, days}` |
 | POST | `tracker/top-up.php` | Yes | `amountGhs`, `topupDate`, `note` | `{topUpId, amountGhs, topupDate}` |
 | POST | `tracker/budget.php` | Yes | `monthlyBudgetGhs`, `tariffGhsPerKwh` | `{monthlyBudgetGhs, tariffGhsPerKwh}` |
+| GET | `history/entries.php` | Yes | `month=YYYY-MM`, `limit` (both optional) | `{month, totals {usedKwh, costGhs, toppedUpGhs}, entries[]}` |
+| POST | `history/update-entry.php` | Yes | `type` (`reading`/`topup`), `id`, that form's fields | the saved entry |
+| POST | `history/delete-entry.php` | Yes | `type`, `id` | `{deleted: true}` |
+| GET | `dashboard/usage-chart.php` | Yes | `days` 7-90 (default 30) | `{days: [{day, kwh, costGhs}], tariffGhsPerKwh}` |
 
 Number fields must be sent as numbers, not strings.
 
@@ -185,6 +189,7 @@ database and leaves it reseeded, so run them **before** a demo, not during one.
 php tools/test-calc.php        # task 7.4 - the 5 calculator cases
 php tools/test-endpoints.php   # task 9.1 - every endpoint, good and bad input
 php tools/test-security.php    # task 9.2 - the 5 security checks
+php tools/test-history.php     # group 11 - history, edit/delete, usage chart
 ```
 
 Each prints a pass/fail table and exits non-zero if anything failed.
@@ -193,7 +198,8 @@ Each prints a pass/fail table and exits non-zero if anything failed.
 | --- | --- | --- | --- |
 | `test-calc.php` | 7.4 | 17 | all passing |
 | `test-endpoints.php` | 9.1 | 98 | all passing |
-| `test-security.php` | 9.2 | 32 | all passing |
+| `test-security.php` | 9.2 | 36 | all passing |
+| `test-history.php` | 11.1-11.3 | 56 | all passing |
 
 `tools/test-lib.php` holds the shared helpers (reseed, HTTP client with a cookie
 jar, the results table). It hardcodes
@@ -203,7 +209,7 @@ those two constants if your setup differs.
 ### What task 9.2 proves
 
 1. `kofi` sees only his own 30 kWh, never `ama`'s 145 kWh or GH₵42 credit.
-2. No endpoint reads a user id from the request. All 13 API files are scanned
+2. No endpoint reads a user id from the request. Every API file is scanned
    for it, and a write sent with `user_id: 1` still lands on the signed-in user.
 3. `' OR 1=1 --` is refused as a username and stored as plain text in a note.
    It changes no rows, and it cannot sign in. Every query uses a prepared

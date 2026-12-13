@@ -72,7 +72,7 @@ foreach ($walker as $file) {
     }
 }
 
-check('2', 'every api file was scanned', 13, $apiFiles);
+checkThat('2', "the scan read the api files ($apiFiles found)", $apiFiles >= 13, (string) $apiFiles);
 checkThat('2', 'no endpoint reads user_id from input', !preg_match('/\$in\[[\'"]user_?id[\'"]\]/i', $sources));
 checkThat('2', 'no endpoint reads user_id from GET or POST', !preg_match('/\$_(GET|POST|REQUEST)\[[\'"]user_?id[\'"]\]/i', $sources));
 
@@ -115,9 +115,13 @@ checkThat('3', 'injection cannot sign in', ($response['body']['ok'] ?? null) !==
 
 $protected = [
     'dashboard/summary.php'      => null,
+    'dashboard/usage-chart.php'  => null,
+    'history/entries.php'        => null,
     'tracker/meter-reading.php'  => ['meterKwh' => 100, 'readingDate' => '2026-11-26'],
     'tracker/top-up.php'         => ['amountGhs' => 10, 'topupDate' => '2026-11-26'],
     'tracker/budget.php'         => ['monthlyBudgetGhs' => 100, 'tariffGhsPerKwh' => 1.2],
+    'history/update-entry.php'   => ['type' => 'reading', 'id' => 1, 'meterKwh' => 100],
+    'history/delete-entry.php'   => ['type' => 'reading', 'id' => 1],
 ];
 
 foreach ($protected as $path => $data) {
