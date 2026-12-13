@@ -1,3 +1,15 @@
+<?php
+// A visitor who is already signed in has no reason to see this page.
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+if (isset($_SESSION['user_id'])) {
+    header('Location: dashboard.php');
+    exit;
+}
+
+header('Cache-Control: no-store');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,7 +32,7 @@
         <section class="auth-form-side" aria-labelledby="loginHeading">
             <div class="auth-form">
                 <h2 id="loginHeading">Welcome back</h2>
-                <form id="powerwatchLoginForm" action="api/auth/login.php" method="post">
+                <form id="loginForm" action="api/auth/login.php" method="post">
                     <div class="field">
                         <label for="loginEmail">Email address</label>
                         <input id="loginEmail" name="email" type="email" autocomplete="username" required>
@@ -29,7 +41,6 @@
                         <label for="loginPassword">Password</label>
                         <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
                     </div>
-                    <p id="loginError" role="alert"></p>
                     <button class="btn" type="submit">Sign in →</button>
                 </form>
                 <noscript><p>Enable JavaScript to sign in.</p></noscript>
@@ -39,42 +50,25 @@
             </div>
         </section>
     </div>
+    <script src="assets/js/api.js"></script>
     <script>
-        const signInForm = document.getElementById('powerwatchLoginForm');
-        const errorMessage = document.getElementById('loginError');
+        const signInForm = document.getElementById('loginForm');
         const submitButton = signInForm.querySelector('button[type="submit"]');
 
         signInForm.addEventListener('submit', async (event) => {
             event.preventDefault();
-            errorMessage.textContent = '';
+            clearFieldErrors(signInForm);
             submitButton.disabled = true;
 
-            const fields = new FormData(signInForm);
-            const credentials = {
-                email: fields.get('email').trim(),
-                password: fields.get('password')
-            };
+            const result = await api('auth/login.php', formValues(signInForm));
 
-            try {
-                const response = await fetch(signInForm.action, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(credentials)
-                });
-                const result = await response.json();
-
-                if (response.ok && result.ok === true) {
-                    window.location.assign('dashboard.php');
-                    return;
-                }
-
-                errorMessage.textContent = result.error || 'Sign-in failed. Please try again.';
-            } catch {
-                errorMessage.textContent = 'The sign-in service is unavailable. Please try again.';
-            } finally {
-                submitButton.disabled = false;
+            if (result.ok === true) {
+                window.location.assign('dashboard.php');
+                return;
             }
+
+            showFieldError(signInForm, result.field, result.error);
+            submitButton.disabled = false;
         });
     </script>
 </body>

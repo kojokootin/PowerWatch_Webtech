@@ -1,0 +1,102 @@
+/* Record page, on top of dashboard.css. */
+
+.forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.forms .card h2 {
+    font-size: 1.15rem;
+}
+
+.field {
+    display: grid;
+    gap: .4rem;
+    margin: 1rem 0 0;
+}
+
+.field label {
+    font-weight: 650;
+}
+
+.field input {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: .7rem;
+    border: 1px solid #879d92;
+    border-radius: .5rem;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.optional {
+    color: #46594f;
+    font-weight: 500;
+}
+
+.hint {
+    margin: 0;
+    color: #46594f;
+    font-size: .88rem;
+    line-height: 1.4;
+}
+
+.field-error {
+    margin: 0;
+    color: #9f251a;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+[aria-invalid="true"] {
+    border-color: #9f251a !important;
+}
+
+.btn {
+    width: 100%;
+    min-height: 2.9rem;
+    margin-top: 1.25rem;
+    padding: .7rem 1rem;
+    border: 0;
+    border-radius: .5rem;
+    color: #fff;
+    background: #17644f;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+    background: #124c3d;
+}
+
+.btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+:focus-visible {
+    outline: 3px solid #26836b;
+    outline-offset: 3px;
+}
+
+.toast {
+    margin: 0 0 1.25rem;
+    padding: .8rem 1rem;
+    border: 1px solid #c9e4d7;
+    border-radius: .5rem;
+    background: #e6f3ed;
+    color: #12513f;
+    font-weight: 650;
+}
+
+#tracker-error {
+    margin: 0 0 1.25rem;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    background: #fff1ee;
+    color: #9f251a;
+}

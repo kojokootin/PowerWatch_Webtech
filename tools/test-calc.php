@@ -84,6 +84,6 @@ check('5', 'daysBasedOn', 'your sign-up estimate', $figures['daysBasedOn']);
 reseed(false); // leave the database exactly as the team expects it
 
 $failed = report('Task 7.4 results');
-echo "Database reseeded from seed.sql. The team's demo passwords are unchanged.\n";
+echo "Database reseeded from seed.sql.\n";
 
 exit($failed === 0 ? 0 : 1);

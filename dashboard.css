@@ -97,3 +97,92 @@ progress {
 @media (max-width: 560px) {
     .figures { grid-template-columns: 1fr; }
 }
+/* Main navigation in the top bar (task 8.6). */
+.mainnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    order: 3;
+    width: 100%;
+}
+
+.mainnav a {
+    padding: .2rem 0;
+    color: #dcf0e7;
+    font-weight: 650;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.mainnav a:hover {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+.mainnav a[aria-current="page"] {
+    color: #fff;
+    border-bottom-color: #8fd3b8;
+}
+
+.topbar :focus-visible {
+    outline: 3px solid #b4e4d2;
+    outline-offset: 3px;
+}
+
+@media (min-width: 720px) {
+    .mainnav {
+        order: 0;
+        width: auto;
+        margin-left: auto;
+        margin-right: 1.5rem;
+    }
+}
+
+/* Notice, tip and explainer blocks (Front-End Handoff). */
+.notice {
+    margin: 0 0 1.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid #c9e4d7;
+    border-radius: .5rem;
+    background: #e6f3ed;
+    color: #12513f;
+    line-height: 1.5;
+}
+
+.notice-error {
+    border-color: #f2c7c0;
+    background: #fff1ee;
+    color: #9f251a;
+}
+
+.linkbtn {
+    padding: .6rem 1rem;
+    border-radius: .5rem;
+    background: #17644f;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.linkbtn:hover { background: #124c3d; }
+
+.tip, .explainer { margin-top: 1rem; }
+
+.eyebrow {
+    margin: 0 0 .25rem;
+    color: #17644f;
+    font-size: .8rem;
+    font-weight: 750;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.explainer dl { margin: .85rem 0 1rem; }
+.explainer dt { font-weight: 700; }
+
+.explainer dd {
+    margin: .15rem 0 .75rem;
+    color: #46594f;
+    line-height: 1.5;
+}

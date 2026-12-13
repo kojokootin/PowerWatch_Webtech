@@ -11,7 +11,7 @@
 ini_set('serialize_precision', '-1');
 
 const BASE_URL      = 'http://localhost/PowerWatch_Webtech/api';
-const TEST_PASSWORD = 'harness-only-pw';
+const TEST_PASSWORD = 'Demo1234!'; // the demo password, per the Front-End Handoff
 const DEMO_EMAIL    = 'demo@powerwatch.test';
 const OTHER_EMAIL   = 'test2@powerwatch.test';
 const MYSQL_BIN     = '/Applications/XAMPP/xamppfiles/bin/mysql';
@@ -33,10 +33,7 @@ function pdo(): PDO
     return $pdo;
 }
 
-/**
- * Re-import the schema and the sample data, then give both seed accounts a
- * password this script knows. The next reseed puts the real hashes back.
- */
+/** Re-import the schema and the sample data, leaving the seed hashes untouched. */
 function reseed(bool $withTestPasswords = true): void
 {
     $root = dirname(__DIR__);
@@ -49,11 +46,6 @@ function reseed(bool $withTestPasswords = true): void
             fwrite(STDERR, "Could not import $file:\n" . implode("\n", $output) . "\n");
             exit(1);
         }
-    }
-
-    if ($withTestPasswords) {
-        $statement = pdo()->prepare('UPDATE users SET password_hash = ? WHERE email IN (?, ?)');
-        $statement->execute([password_hash(TEST_PASSWORD, PASSWORD_DEFAULT), DEMO_EMAIL, OTHER_EMAIL]);
     }
 }
 

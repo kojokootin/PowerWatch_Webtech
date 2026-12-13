@@ -10,7 +10,11 @@ function num($in, $field, $min, $max, $label) {
     $value = (float) $in;
 
     if ($value < $min || $value > $max) {
-        fail("$label must be between $min and $max.", 400, $field);
+        fail(
+            sprintf('%s must be between %s and %s.', $label, number_format($min, 2), number_format($max, 2)),
+            400,
+            $field
+        );
     }
 
     return $value;

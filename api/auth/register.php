@@ -11,10 +11,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $in = body();
 
-$username = text($in['username'] ?? '', 'username', 3, 50, 'Username');
+$username = trim((string) ($in['username'] ?? ''));
 
+// One message covers both the length and the allowed characters.
 if (!preg_match('/^[A-Za-z0-9_]{3,50}$/', $username)) {
-    fail('Username can only contain letters, numbers and underscores.', 400, 'username');
+    fail('Username must be 3 to 50 letters, numbers or underscores.', 400, 'username');
 }
 
 $email = email($in['email'] ?? null, 'email');
@@ -33,15 +34,15 @@ if (!is_string($confirmPassword) || $password !== $confirmPassword) {
 $role = $in['role'] ?? '';
 
 if (!in_array($role, ['student', 'household_manager'], true)) {
-    fail('Invalid role.', 400, 'role');
+    fail('Choose who this account is for.', 400, 'role');
 }
 
-$meterKwh = num($in['meterKwh'] ?? null, 'meterKwh', 0, 999999, 'Meter reading');
+$meterKwh = num($in['meterKwh'] ?? null, 'meterKwh', 0, 999999, 'Current meter reading');
 
 $openingCreditGhs = twoDecimals(
-    num($in['openingCreditGhs'] ?? null, 'openingCreditGhs', 0, 5000, 'Opening credit'),
+    num($in['openingCreditGhs'] ?? null, 'openingCreditGhs', 0, 5000, 'Credit on your meter'),
     'openingCreditGhs',
-    'Opening credit'
+    'Credit on your meter'
 );
 
 $usualTopUpGhs = twoDecimals(
@@ -55,11 +56,11 @@ $usualTopUpDays = num(
     'usualTopUpDays',
     1,
     90,
-    'Usual top-up days'
+    'Days it usually lasts'
 );
 
 if ((int) $usualTopUpDays != $usualTopUpDays) {
-    fail('Usual top-up days must be a whole number.', 400, 'usualTopUpDays');
+    fail('Days it usually lasts must be a whole number.', 400, 'usualTopUpDays');
 }
 
 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -79,7 +80,7 @@ try {
         $st->execute([$username]);
 
         if ($st->fetch()) {
-            fail('This username is already taken.', 409, 'username');
+            fail('That username is taken. Try another.', 409, 'username');
         }
 
         fail('An account with this email already exists.', 409, 'email');

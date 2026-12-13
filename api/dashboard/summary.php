@@ -36,12 +36,24 @@ try {
     $query->execute([$userId]);
     $readings = $query->fetchAll();
 
+    // The front end treats this 404 as "brand-new account, nothing to show yet".
+    if ($readings === []) {
+        fail('No readings yet. Add your first meter reading.', 404);
+    }
+
     $query = $database->prepare('SELECT amount, topup_date, created_at FROM topups WHERE user_id = ?');
     $query->execute([$userId]);
     $topUps = $query->fetchAll();
+
+    // One energy-saving tip for the dashboard's tip card. null when the table is
+    // empty, which the front end treats as "hide the card".
+    $tip = $database->query('SELECT title, body FROM tips ORDER BY RAND() LIMIT 1')->fetch();
 } catch (PDOException $error) {
     error_log('PowerWatch dashboard: ' . $error->getMessage());
     fail('Could not load your dashboard figures.', 500);
 }
 
-ok(figures($settings, $readings, $topUps));
+$figures = figures($settings, $readings, $topUps);
+$figures['tip'] = $tip ?: null;
+
+ok($figures);

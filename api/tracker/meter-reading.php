@@ -34,7 +34,7 @@ if (!$last) {
 
 if ($readingDate <= $last['reading_date']) {
     fail(
-        'Date must be after your last reading (' . $last['reading_date'] . ').',
+        'Date must be after your last reading (' . date('j M Y', strtotime($last['reading_date'])) . ').',
         400,
         'readingDate'
     );

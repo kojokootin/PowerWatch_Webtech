@@ -12,9 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $me = requireLogin();
 $in = body();
 
-$amountGhs = num($in['amountGhs'] ?? null, 'amountGhs', 0.01, 2000, 'Top-up amount');
+$amountGhs = num($in['amountGhs'] ?? null, 'amountGhs', 0.01, 2000, 'Amount');
 
-$amountGhs = twoDecimals($in['amountGhs'] ?? null, 'amountGhs', 'Top-up amount');
+$amountGhs = twoDecimals($in['amountGhs'] ?? null, 'amountGhs', 'Amount');
 
 $topupDate = dateNotFuture($in['topupDate'] ?? '', 'topupDate', 'Top-up date');
 
@@ -36,7 +36,11 @@ if (!$settings) {
 $openingDate = substr($settings['opening_credit_at'], 0, 10);
 
 if ($topupDate < $openingDate) {
-    fail('Top-up date cannot be before your opening credit date.', 400, 'topupDate');
+    fail(
+        'Date cannot be before you started tracking (' . date('j M Y', strtotime($openingDate)) . ').',
+        400,
+        'topupDate'
+    );
 }
 
 $st = db()->prepare(

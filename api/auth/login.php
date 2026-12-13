@@ -62,4 +62,7 @@ if (!session_start([
 $_SESSION['user_id'] = (int) $user['id'];
 $_SESSION['username'] = $user['username'];
 
-loginResponse(200, ['ok' => true]);
+loginResponse(200, ['ok' => true, 'data' => [
+    'userId'   => (int) $user['id'],
+    'username' => $user['username'],
+]]);
