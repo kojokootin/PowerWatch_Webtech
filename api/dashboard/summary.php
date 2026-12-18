@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 require_once __DIR__ . '/../lib/auth.php';
 require_once __DIR__ . '/../lib/calc.php';
+require_once __DIR__ . '/../lib/alerts.php';
 
 $userId = requireLogin()['user_id'];
 
@@ -55,5 +56,20 @@ try {
 
 $figures = figures($settings, $readings, $topUps);
 $figures['tip'] = $tip ?: null;
+
+// Task 13.1. The dashboard is the only page that works out these figures, so
+// the rules are checked here rather than on a schedule this project has no way
+// to run. checkAlerts() raises each type at most once a day and swallows its
+// own errors, so it cannot stop the dashboard loading.
+checkAlerts($database, (int) $userId, $settings, $figures);
+
+try {
+    $query = $database->prepare('SELECT COUNT(*) AS unread FROM alerts WHERE user_id = ? AND is_read = 0');
+    $query->execute([$userId]);
+    $figures['unreadAlerts'] = (int) $query->fetch()['unread'];
+} catch (PDOException $error) {
+    error_log('PowerWatch unread alerts: ' . $error->getMessage());
+    $figures['unreadAlerts'] = 0;
+}
 
 ok($figures);
