@@ -1,0 +1,24 @@
+[hidden] { display: none !important; }
+.reader-panel { max-width: 43rem; }
+.reader-panel .field { max-width: 18rem; }
+.reader-submit { margin-top: 1rem; }
+.reader-message:empty { display: none; }
+.reader-message.error, .reader-warning { color: var(--red); }
+.reader-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1rem;
+    margin: 1.4rem 0;
+}
+.reader-metrics dd { margin: .35rem 0 0; font-weight: 700; }
+.reader-metrics dt, .reader-simulate p { color: var(--muted); }
+.reader-simulate { border-top: 1px solid var(--line); padding-top: 1rem; }
+.reader-simulate p { margin: .7rem 0 0; }
+.reader-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
+.reader-actions input { max-width: 7rem; }
+.sidebar .logout-link { border: 0; background: transparent; }
+button:disabled { cursor: wait; opacity: .65; }
+
+@media (max-width: 600px) {
+    .topbar .user-chip { display: none; }
+}

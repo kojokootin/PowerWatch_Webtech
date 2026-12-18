@@ -22,6 +22,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             <span class="wordmark">PowerWatch</span>
             <div class="account">
                 <a href="appliances.php">Appliances</a>
+                <a href="reader.php">Smart reader</a>
                 <span><?= $username ?></span>
                 <button class="logout" id="sign-out" type="button">Sign out</button>
             </div>
@@ -63,6 +64,15 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                 <p id="budget-target" class="detail"></p>
                 <p id="budget-projection" class="muted"></p>
             </article>
+        </section>
+        <section class="card live-demo" aria-labelledby="reader-dashboard-title">
+            <div class="demo-header">
+                <div>
+                    <h2 id="reader-dashboard-title">Smart reader</h2>
+                    <p class="muted" id="readerStatus" role="status">Loading reader status…</p>
+                </div>
+                <a href="reader.php">Manage reader</a>
+            </div>
         </section>
         <section class="card live-demo" aria-labelledby="demo-title">
             <div class="demo-header">
@@ -154,6 +164,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             </div>
         </section>
     </main>
+    <script type="module" src="assets/js/reader-status.js"></script>
     <script type="module" src="assets/js/live-demo.js"></script>
     <script type="module" src="assets/js/appliances.js"></script>
     <script type="module">

@@ -43,6 +43,16 @@ On a fresh installation, import `database/appliances.sql`. If you already import
 
 Open **Appliances** from the dashboard to add, edit, or delete entries. Daily energy is wattage × hours per day × quantity ÷ 1,000. Monthly cost uses 30 days at your saved tariff. Each appliance's share compares its estimated monthly cost with the total for the appliances you entered.
 
+## Simulate a smart reader
+
+On a local demo database, import `database/smart_reader.sql` once, then import `database/smart_reader_demo.sql` to provision two unpaired classroom devices. Open **Smart reader**, pair `PW-4K7Q2M`, and simulate one hour. Four readings go into the account's meter records and increase its cumulative total by 1 kWh. Unpairing leaves the readings in the account. The presentation dashboard's **Live demo** continues to use its separate CSV playback.
+
+The simulator records each batch at arrival time. Each of its reports represents a 15-minute pulse block. Dashboard and credit calculations use the saved cumulative meter totals. A reader online status lasts 30 minutes from receipt, and the reader page and dashboard show a warning after an hour without a report.
+
+A device sends JSON to `POST api/reader/report.php` every 15 minutes. Provide `device_code`, `key`, `pulses` since the last report, `battery_pct` from 0 to 100, `signal` as `good`, `fair`, or `poor`, and `sent_at` as an ISO 8601 UTC timestamp ending in `Z`. One thousand pulses add 1 kWh. A repeated timestamp and pulse count for the same device does not add usage again. A paired account can receive up to 100 kWh of reader usage per calendar day.
+
+The local demo keys are `PowerWatch-Demo-Reader-One` for `PW-4K7Q2M` and `PowerWatch-Demo-Reader-Two` for `PW-8P3R5N`. Skip the demo seed on a hosted instance and use separately provisioned keys.
+
 ## Run the test harness
 
 Use an isolated local instance whose app and test runner both connect to an empty database named `powerwatch_test`. The harness drops and reseeds its tables. Set the same `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, and `POWERWATCH_DB_PASSWORD` for the app and CLI. For the CLI, also set `POWERWATCH_TEST_API_URL` to the test instance's API URL, such as `http://localhost:8080/api`, and `POWERWATCH_TEST_RESET=1`. Then run:
