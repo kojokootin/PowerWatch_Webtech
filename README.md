@@ -39,9 +39,9 @@ Enter the meter ID during sign-up or open **Meter settings** on the dashboard to
 
 ## Track appliances
 
-Import `database/appliances.sql` after setting up PowerWatch or into an existing PowerWatch database. In the dashboard, open **Your appliances** and add a device with its wattage, typical usage hours per day, and quantity.
+On a fresh installation, import `database/appliances.sql`. If you already imported the older appliances table, import `database/appliance_categories.sql` once to add the category field. Existing appliances keep their values and start in the Other category.
 
-The daily estimate is wattage × hours per day × quantity ÷ 1,000. For example, two 65 W fans used for 8 hours each total 1.04 kWh/day. These estimates are based on what you enter and appear alongside your meter and simulation figures.
+Open **Appliances** from the dashboard to add, edit, or delete entries. Daily energy is wattage × hours per day × quantity ÷ 1,000. Monthly cost uses 30 days at your saved tariff. Each appliance's share compares its estimated monthly cost with the total for the appliances you entered.
 
 ## Run the test harness
 

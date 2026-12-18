@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS appliances (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     name VARCHAR(100) NOT NULL,
+    category ENUM('cooling', 'cooking', 'lighting', 'entertainment', 'charging', 'other')
+        NOT NULL DEFAULT 'other',
     wattage DECIMAL(8,2) NOT NULL,
     hours_per_day DECIMAL(4,2) NOT NULL,
     quantity SMALLINT UNSIGNED NOT NULL DEFAULT 1,

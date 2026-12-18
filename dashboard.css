@@ -184,3 +184,5 @@ progress {
 
 .appliance-list:empty { display: none; }
 .appliance-list li + li { margin-top: .45rem; }
+
+.account a { color: inherit; text-underline-offset: .2em; }

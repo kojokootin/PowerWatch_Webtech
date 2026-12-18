@@ -21,6 +21,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
         <div class="wrap">
             <span class="wordmark">PowerWatch</span>
             <div class="account">
+                <a href="appliances.php">Appliances</a>
                 <span><?= $username ?></span>
                 <button class="logout" id="sign-out" type="button">Sign out</button>
             </div>

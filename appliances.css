@@ -1,0 +1,40 @@
+.appliance-banner {
+    margin: 0 0 1.25rem;
+    padding: .85rem 1rem;
+    background: #e6f3ed;
+    border-radius: .65rem;
+}
+
+.appliance-layout {
+    display: grid;
+    grid-template-columns: minmax(16rem, .8fr) minmax(0, 1.5fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.appliance-layout select {
+    padding: .6rem;
+    border: 1px solid #899d94;
+    border-radius: .4rem;
+    color: inherit;
+    background: white;
+    font: inherit;
+}
+
+.appliance-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.appliance-cards h3 { margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.appliance-cards .muted:first-letter { text-transform: uppercase; }
+.appliance-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.appliance-actions button { margin-top: .55rem; }
+.appliance-actions .subtle { background: white; color: #17644f; border-color: #a7cabc; }
+.appliance-total .form-status { margin-top: .65rem; }
+
+@media (max-width: 680px) {
+    .appliance-layout { grid-template-columns: 1fr; }
+}
