@@ -72,7 +72,7 @@ foreach ($walker as $file) {
     }
 }
 
-checkThat('2', "the scan read the api files ($apiFiles found)", $apiFiles >= 13, (string) $apiFiles);
+checkThat('2', "the scan read the api files ($apiFiles found)", $apiFiles >= 27, (string) $apiFiles);
 checkThat('2', 'no endpoint reads user_id from input', !preg_match('/\$in\[[\'"]user_?id[\'"]\]/i', $sources));
 checkThat('2', 'no endpoint reads user_id from GET or POST', !preg_match('/\$_(GET|POST|REQUEST)\[[\'"]user_?id[\'"]\]/i', $sources));
 
@@ -122,6 +122,19 @@ $protected = [
     'tracker/budget.php'         => ['monthlyBudgetGhs' => 100, 'tariffGhsPerKwh' => 1.2],
     'history/update-entry.php'   => ['type' => 'reading', 'id' => 1, 'meterKwh' => 100],
     'history/delete-entry.php'   => ['type' => 'reading', 'id' => 1],
+
+    // Groups 12-14. A null here means GET: these four refuse a POST with 405
+    // before the session is looked at, so sending one would prove nothing.
+    'user/profile.php'           => null,
+    'settings/get.php'           => null,
+    'alerts/list.php'            => null,
+    'appliances/list.php'        => null,
+    'user/profile-update.php'    => ['username' => 'intruder', 'email' => 'intruder@powerwatch.test'],
+    'user/change-password.php'   => ['currentPassword' => 'x', 'newPassword' => 'Yyyyyyyy1', 'confirmPassword' => 'Yyyyyyyy1'],
+    'settings/save.php'          => ['usualTopUpGhs' => 50, 'usualTopUpDays' => 10, 'lowCreditDays' => 3, 'budgetWarnPct' => 80, 'readingReminderDays' => 7],
+    'alerts/mark-read.php'       => ['all' => true],
+    'appliances/save.php'        => ['name' => 'Intruder', 'category' => 'other', 'ratedPowerW' => 100, 'hoursPerDay' => 1, 'quantity' => 1],
+    'appliances/delete.php'      => ['id' => 1],
 ];
 
 foreach ($protected as $path => $data) {

@@ -67,7 +67,8 @@ database clean.
 | `api/lib/auth.php` | Sessions, `requireLogin()`, `signIn()` |
 | `api/lib/validate.php` | Input checks: `num`, `text`, `email`, `dateNotFuture`, `twoDecimals` |
 | `api/lib/calc.php` | `dailyUsage()` and `figures()` — all the arithmetic |
-| `api/auth/`, `api/tracker/`, `api/dashboard/` | The endpoints |
+| `api/lib/alerts.php` | `checkAlerts()` — the alert rules (task 13.1) |
+| `api/auth/`, `api/tracker/`, `api/dashboard/`, `api/history/`, `api/user/`, `api/settings/`, `api/alerts/`, `api/appliances/` | The endpoints |
 | `includes/require-login.php` | Sends signed-out visitors to `login.php` |
 | `includes/app-header.php` | Shared top bar for signed-in pages |
 | `assets/js/api.js` | The `api()` helper every page uses |
@@ -106,8 +107,22 @@ All paths start at `api/`.
 | POST | `history/update-entry.php` | Yes | `type` (`reading`/`topup`), `id`, that form's fields | the saved entry |
 | POST | `history/delete-entry.php` | Yes | `type`, `id` | `{deleted: true}` |
 | GET | `dashboard/usage-chart.php` | Yes | `days` 7-90 (default 30) | `{days: [{day, kwh, costGhs}], tariffGhsPerKwh}` |
+| GET | `user/profile.php` | Yes | – | `{userId, username, email, role, memberSince, readingCount, topUpCount}` |
+| POST | `user/profile-update.php` | Yes | `username`, `email` | `{username, email, message}` |
+| POST | `user/change-password.php` | Yes | `currentPassword`, `newPassword`, `confirmPassword` | `{message}`; new session id |
+| GET | `settings/get.php` | Yes | – | tariff, budget, usual top-up and the three alert levels |
+| POST | `settings/save.php` | Yes | `usualTopUpGhs`, `usualTopUpDays`, `lowCreditDays`, `budgetWarnPct`, `readingReminderDays` | the saved settings |
+| GET | `alerts/list.php` | Yes | `unread=1`, `limit` 1-100 (both optional) | `{unreadCount, alerts[]}` |
+| POST | `alerts/mark-read.php` | Yes | `id`, or `all: true` | `{marked, unreadCount}` |
+| GET | `appliances/list.php` | Yes | – | `{appliances[], totalKwhPerDay, totalPerDayGhs, totalPerMonthGhs, tariffGhsPerKwh}` |
+| POST | `appliances/save.php` | Yes | `name`, `category`, `ratedPowerW`, `hoursPerDay`, `quantity`, and `id` to edit | the saved appliance with its estimated cost |
+| POST | `appliances/delete.php` | Yes | `id` | `{id, message}` |
 
 Number fields must be sent as numbers, not strings.
+
+**The tariff and the monthly budget are saved by `tracker/budget.php`, not by
+`settings/save.php`.** `settings/get.php` returns them so the settings page can
+show them, but only one endpoint writes those two columns.
 
 ### `dashboard/summary.php`
 
@@ -158,6 +173,31 @@ used that day. Everything follows from that.
 Credit and days left are **estimates**. The meter is the truth, and every screen
 that shows them says so.
 
+## How alerts are raised (task 13.1)
+
+There is no cron job and no email. `api/lib/alerts.php` holds the rules and is
+called from `dashboard/summary.php`, because the dashboard is the only place
+that works out the figures the rules read. So **an alert appears when the user
+next opens their dashboard**, not at the moment the condition becomes true.
+
+| Type | Fires when | Level set by |
+| --- | --- | --- |
+| `low_credit` | `estimatedDaysRemaining` ≤ the user's limit | `lowCreditDays` |
+| `budget_80` | `budgetUsedPct` ≥ the user's limit, but under 100 | `budgetWarnPct` |
+| `budget_100` | `budgetUsedPct` ≥ 100 | – |
+| `no_reading` | No reading for that many days, counted from today | `readingReminderDays` |
+
+Only the higher of the two budget alerts is raised, and each type is raised at
+most once in 24 hours, read or not — these are standing conditions, so without
+that rule every page load would add another row.
+
+`checkAlerts()` swallows its own database errors: an alert is a nicety, and the
+dashboard behind it must still load.
+
+Two of the six types in the `alerts` table — `reader_offline` and `household` —
+have no rule, because groups 15 and 16 are not being built. They are left in the
+enum so adding those features later needs no migration.
+
 ## Input rules
 
 The server checks everything, whatever the browser did. Ranges are inclusive.
@@ -179,6 +219,20 @@ The server checks everything, whatever the browser did. Ranges are inclusive.
 | `monthlyBudgetGhs` | 10 – 5,000 |
 | `tariffGhsPerKwh` | 0.10 – 10 |
 | `note` | 0 – 255 characters |
+| `currentPassword` | Must match the account's real password |
+| `newPassword` | 8 characters or more, and different from the current one |
+| `lowCreditDays` | Whole number, 1 – 14 |
+| `budgetWarnPct` | Whole number, 50 – 100 |
+| `readingReminderDays` | Whole number, 1 – 30 |
+| `name` (appliance) | 2 – 60 characters |
+| `category` | `cooling`, `cooking`, `lighting`, `entertainment`, `charging` or `other` |
+| `ratedPowerW` | Whole number, 1 – 10,000 |
+| `hoursPerDay` | 0 – 24, at most 1 decimal place |
+| `quantity` | Whole number, 1 – 50 (20 appliances per account) |
+
+Every range here matches a `CHECK` constraint in the schema, so a value the
+database would refuse is refused by the endpoint first, with a message naming
+the field.
 
 ## Tests
 
@@ -190,6 +244,7 @@ php tools/test-calc.php        # task 7.4 - the 5 calculator cases
 php tools/test-endpoints.php   # task 9.1 - every endpoint, good and bad input
 php tools/test-security.php    # task 9.2 - the 5 security checks
 php tools/test-history.php     # group 11 - history, edit/delete, usage chart
+php tools/test-account.php     # groups 12-14 - profile, password, settings, alerts, appliances
 ```
 
 Each prints a pass/fail table and exits non-zero if anything failed.
@@ -200,6 +255,7 @@ Each prints a pass/fail table and exits non-zero if anything failed.
 | `test-endpoints.php` | 9.1 | 98 | all passing |
 | `test-security.php` | 9.2 | 36 | all passing |
 | `test-history.php` | 11.1-11.3 | 56 | all passing |
+| `test-account.php` | 12.1-14.1 | COUNT_PLACEHOLDER | all passing |
 
 `tools/test-lib.php` holds the shared helpers (reseed, HTTP client with a cookie
 jar, the results table). It hardcodes
