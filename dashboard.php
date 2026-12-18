@@ -119,6 +119,14 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     <button type="submit">Save budget and tariff</button>
                     <p role="status" class="form-status"></p>
                 </form>
+                <form class="card tracker-form" data-endpoint="meter-id" aria-labelledby="meter-id-title">
+                    <h3 id="meter-id-title">Meter settings</h3>
+                    <label for="saved-meter-id">Meter ID</label>
+                    <input id="saved-meter-id" name="meterId" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,31}" aria-describedby="saved-meter-id-hint">
+                    <p id="saved-meter-id-hint" class="muted">Use the ID printed on your meter. Leave blank to clear it.</p>
+                    <button type="submit">Save meter ID</button>
+                    <p role="status" class="form-status"></p>
+                </form>
             </div>
         </section>
         <section class="tracker" aria-labelledby="appliances-title">
@@ -213,6 +221,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             if (tracker.hidden) {
                 document.getElementById('monthlyBudgetGhs').value = data.monthlyBudgetGhs || '';
                 document.getElementById('tariffGhsPerKwh').value = data.tariffGhsPerKwh || '';
+                document.getElementById('saved-meter-id').value = data.meterId ?? '';
                 tracker.hidden = false;
             }
         }
@@ -288,6 +297,12 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     }
 
                     form.append(status);
+                    if (endpoint === 'meter-id') {
+                        form.elements.namedItem('meterId').value = result.data.meterId ?? '';
+                        status.textContent = result.data.meterId === null ? 'Meter ID cleared.' : 'Meter ID saved.';
+                        return;
+                    }
+
                     if (endpoint !== 'budget') form.reset();
                     status.textContent = endpoint === 'meter-reading' ?
                         `Reading saved. ${energy(result.data.usedSinceLastKwh)} used since your last reading.` :

@@ -31,6 +31,12 @@ Import `database/live_demo.sql` into the existing PowerWatch database once. Then
 
 MariaDB saves one simulation state per account and resumes it after a pause or page reload. The starting total comes from the account's latest recorded meter reading. The simulated state is kept in its own table, so pausing or running the demo has no effect on recorded meter readings, credit, or budget.
 
+## Save a meter ID
+
+For an existing installation, import `database/meter_id.sql` once before running the updated app. A fresh database created from the full schema already includes the field.
+
+Enter the meter ID during sign-up or open **Meter settings** on the dashboard to add, update, or clear it. PowerWatch stores the ID as text so leading zeroes are preserved. This field identifies the meter in your account. Meter readings are still entered manually.
+
 ## Track appliances
 
 Import `database/appliances.sql` after setting up PowerWatch or into an existing PowerWatch database. In the dashboard, open **Your appliances** and add a device with its wattage, typical usage hours per day, and quantity.

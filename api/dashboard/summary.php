@@ -44,4 +44,4 @@ try {
     fail('Could not load your dashboard figures.', 500);
 }
 
-ok(figures($settings, $readings, $topUps));
+ok(['meterId' => $settings['meter_id'] ?? null] + figures($settings, $readings, $topUps));

@@ -36,6 +36,7 @@ if (!in_array($role, ['student', 'household_manager'], true)) {
     fail('Invalid role.', 400, 'role');
 }
 
+$meterId = meterId($in['meterId'] ?? '');
 $meterKwh = num($in['meterKwh'] ?? null, 'meterKwh', 0, 999999, 'Meter reading');
 
 $openingCreditGhs = twoDecimals(
@@ -103,13 +104,14 @@ try {
 
     $st = $pdo->prepare(
         'INSERT INTO settings
-         (user_id, tariff_per_kwh, monthly_budget, opening_credit,
+         (user_id, meter_id, tariff_per_kwh, monthly_budget, opening_credit,
           opening_credit_at, usual_topup_amount, usual_topup_days)
-         VALUES (?, 1.2000, 250.00, ?, NOW(), ?, ?)'
+         VALUES (?, ?, 1.2000, 250.00, ?, NOW(), ?, ?)'
     );
 
     $st->execute([
         $userId,
+        $meterId,
         $openingCreditGhs,
         $usualTopUpGhs,
         $usualTopUpDays

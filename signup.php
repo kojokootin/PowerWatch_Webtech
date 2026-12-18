@@ -55,6 +55,11 @@
                         <legend>Meter and top-ups</legend>
                         <div class="signup-fields">
                             <div class="field">
+                                <label for="meterId">Meter ID (optional)</label>
+                                <input id="meterId" name="meterId" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,31}" aria-describedby="meterIdHint">
+                                <small id="meterIdHint">Use the ID printed on your meter. Letters, numbers, and hyphens are accepted.</small>
+                            </div>
+                            <div class="field">
                                 <label for="meterKwh">Current meter reading (kWh)</label>
                                 <input id="meterKwh" name="meterKwh" aria-describedby="meterHint" type="number" min="0" max="999999" step="0.01" required>
                                 <small id="meterHint">Enter the running kWh total displayed on your meter.</small>

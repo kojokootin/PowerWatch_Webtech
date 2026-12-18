@@ -24,6 +24,7 @@ CREATE TABLE users (
 -- 2. settings: one row per user (1:1) holding tariff and monthly budget
 CREATE TABLE settings (
     user_id             INT UNSIGNED NOT NULL, -- PK and FK: enforces one row per user
+    meter_id            VARCHAR(32) NULL,
     tariff_per_kwh      DECIMAL(8,4) NOT NULL DEFAULT 0.0000, -- cedis per kWh
     monthly_budget      DECIMAL(10,2) NOT NULL DEFAULT 0.00, -- cedis per month
     opening_credit      DECIMAL(10,2) NOT NULL DEFAULT 0.00,

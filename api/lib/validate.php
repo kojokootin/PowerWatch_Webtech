@@ -78,3 +78,20 @@ function twoDecimals($value, $field, $label) {
 
     return (float) $v;
 }
+
+function meterId($input) {
+    if (!is_string($input)) {
+        fail('Enter your meter ID as text.', 400, 'meterId');
+    }
+
+    $id = trim($input);
+    if ($id === '') {
+        return null;
+    }
+
+    if (!preg_match('/\A[A-Za-z0-9][A-Za-z0-9-]{0,31}\z/', $id)) {
+        fail('Use up to 32 letters, numbers, or hyphens, starting with a letter or number.', 400, 'meterId');
+    }
+
+    return $id;
+}
