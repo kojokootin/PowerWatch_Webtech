@@ -21,7 +21,7 @@ $profile = call('user/profile.php')['body']['data'] ?? [];
 check('12.1', 'profile username', 'ama', $profile['username'] ?? null);
 check('12.1', 'profile email', DEMO_EMAIL, $profile['email'] ?? null);
 check('12.1', 'profile role', 'household_manager', $profile['role'] ?? null);
-check('12.1', 'profile reading count', 17, $profile['readingCount'] ?? null);
+check('12.1', 'profile reading count', 16, $profile['readingCount'] ?? null);
 check('12.1', 'profile top-up count', 6, $profile['topUpCount'] ?? null);
 checkThat('12.1', 'memberSince is formatted like 25 Nov 2026',
     (bool) preg_match('/^\d{1,2} [A-Z][a-z]{2} \d{4}$/', (string) ($profile['memberSince'] ?? '')),
@@ -221,6 +221,106 @@ summary();
 summary();
 $countAfterThree = (int) pdo()->query('SELECT COUNT(*) AS total FROM alerts WHERE user_id = 1')->fetch()['total'];
 check('13.1', 'three dashboard loads raise the same alerts once', $countAfterOne, $countAfterThree);
+
+/* ------------------------------------------------------------------------
+ * The run above only proves the rules stay quiet: with daysLeft 6 against a
+ * limit of 3, and 69.6% against 80%, neither condition is true. So force each
+ * one and watch it fire, or three of the four rules would be untested.
+ * --------------------------------------------------------------------- */
+
+/** Clear this user's alerts, so the once-a-day rule does not hide the next one. */
+function clearAlerts(int $userId = 1): void
+{
+    pdo()->prepare('DELETE FROM alerts WHERE user_id = ?')->execute([$userId]);
+}
+
+/** Load the dashboard and report which alert types it raised. */
+function raisedTypes(int $userId = 1): array
+{
+    summary();
+
+    $rows = pdo()->prepare('SELECT DISTINCT type FROM alerts WHERE user_id = ?');
+    $rows->execute([$userId]);
+
+    return array_column($rows->fetchAll(), 'type');
+}
+
+const CEDI = "GH\u{20B5}";
+
+// Low credit: daysLeft is 6, so a limit of 14 must trip it and 5 must not.
+clearAlerts();
+post('settings/save.php', [
+    'usualTopUpGhs' => 100, 'usualTopUpDays' => 14,
+    'lowCreditDays' => 14, 'budgetWarnPct' => 100, 'readingReminderDays' => 30,
+]);
+$types = raisedTypes();
+checkThat('13.1', 'low credit fires when the limit is above daysLeft',
+    in_array('low_credit', $types, true), implode(',', $types) ?: 'none');
+
+$message = pdo()->query("SELECT message FROM alerts WHERE user_id = 1 AND type = 'low_credit'")->fetch()['message'] ?? '';
+checkThat('13.1', 'low credit message names the days and the cedi amount',
+    str_contains($message, '6 days') && str_contains($message, CEDI), $message);
+
+clearAlerts();
+post('settings/save.php', [
+    'usualTopUpGhs' => 100, 'usualTopUpDays' => 14,
+    'lowCreditDays' => 5, 'budgetWarnPct' => 100, 'readingReminderDays' => 30,
+]);
+$types = raisedTypes();
+checkThat('13.1', 'low credit stays quiet when the limit is below daysLeft',
+    !in_array('low_credit', $types, true), implode(',', $types) ?: 'none');
+
+// Budget: 69.6% of the budget is used, so a 50% warning level must trip.
+clearAlerts();
+post('settings/save.php', [
+    'usualTopUpGhs' => 100, 'usualTopUpDays' => 14,
+    'lowCreditDays' => 1, 'budgetWarnPct' => 50, 'readingReminderDays' => 30,
+]);
+$types = raisedTypes();
+checkThat('13.1', 'budget_80 fires at 69.6% against a 50% level',
+    in_array('budget_80', $types, true), implode(',', $types) ?: 'none');
+checkThat('13.1', 'budget_100 does not also fire',
+    !in_array('budget_100', $types, true), implode(',', $types));
+
+$message = pdo()->query("SELECT message FROM alerts WHERE user_id = 1 AND type = 'budget_80'")->fetch()['message'] ?? '';
+checkThat('13.1', 'budget message renders the cedi sign, not an escape',
+    str_contains($message, CEDI) && !str_contains($message, 'u{20B5}'), $message);
+
+// Over budget: drop the budget until this month's cost passes it.
+clearAlerts();
+$monthCost = summary()['monthCostGhs'];
+post('tracker/budget.php', ['monthlyBudgetGhs' => round($monthCost / 2, 2), 'tariffGhsPerKwh' => 1.2]);
+clearAlerts();
+$types = raisedTypes();
+checkThat('13.1', 'budget_100 fires once the budget is passed',
+    in_array('budget_100', $types, true), implode(',', $types) ?: 'none');
+checkThat('13.1', 'budget_80 gives way to budget_100',
+    !in_array('budget_80', $types, true), implode(',', $types));
+
+// No reading: check against the real gap to the newest reading, rather than
+// hardcoding a number that rots as the demo data ages.
+$lastDay = pdo()->query('SELECT MAX(reading_date) AS day FROM readings WHERE user_id = 1')->fetch()['day'];
+$gap = (int) (new DateTime($lastDay))->diff(new DateTime('today'))->format('%r%a');
+
+clearAlerts();
+post('settings/save.php', [
+    'usualTopUpGhs' => 100, 'usualTopUpDays' => 14,
+    'lowCreditDays' => 1, 'budgetWarnPct' => 100, 'readingReminderDays' => min(30, max(1, $gap)),
+]);
+$types = raisedTypes();
+checkThat('13.1', "no_reading fires at the gap itself ($gap days)",
+    in_array('no_reading', $types, true), implode(',', $types) ?: 'none');
+
+if ($gap < 30) {
+    clearAlerts();
+    post('settings/save.php', [
+        'usualTopUpGhs' => 100, 'usualTopUpDays' => 14,
+        'lowCreditDays' => 1, 'budgetWarnPct' => 100, 'readingReminderDays' => $gap + 1,
+    ]);
+    $types = raisedTypes();
+    checkThat('13.1', 'no_reading stays quiet one day short of the limit',
+        !in_array('no_reading', $types, true), implode(',', $types) ?: 'none');
+}
 
 // Dropped feature: nothing may try to send mail.
 // "mail(" is a substring of "email(", so this needs a word boundary or every

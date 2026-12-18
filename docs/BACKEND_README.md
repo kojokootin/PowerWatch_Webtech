@@ -253,9 +253,9 @@ Each prints a pass/fail table and exits non-zero if anything failed.
 | --- | --- | --- | --- |
 | `test-calc.php` | 7.4 | 17 | all passing |
 | `test-endpoints.php` | 9.1 | 98 | all passing |
-| `test-security.php` | 9.2 | 36 | all passing |
+| `test-security.php` | 9.2 | 46 | all passing |
 | `test-history.php` | 11.1-11.3 | 56 | all passing |
-| `test-account.php` | 12.1-14.1 | — | not yet run: XAMPP was down when it was written |
+| `test-account.php` | 12.1-14.1 | 159 | all passing |
 
 `tools/test-lib.php` holds the shared helpers (reseed, HTTP client with a cookie
 jar, the results table). It hardcodes
