@@ -7,9 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail('Use POST.', 405);
 }
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+body();
 
 $_SESSION = [];
 

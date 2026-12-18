@@ -3,21 +3,27 @@
 header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
+$today = (new DateTimeImmutable('today', new DateTimeZone('Africa/Accra')))->format('Y-m-d');
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard | PowerWatch</title>
     <link rel="stylesheet" href="dashboard.css">
 </head>
+
 <body>
     <header class="topbar">
         <div class="wrap">
             <span class="wordmark">PowerWatch</span>
-            <span class="account"><?= $username ?></span>
+            <div class="account">
+                <span><?= $username ?></span>
+                <button class="logout" id="sign-out" type="button">Sign out</button>
+            </div>
         </div>
     </header>
     <main class="wrap" aria-labelledby="dashboard-title">
@@ -30,7 +36,9 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
         </div>
         <p id="loading" role="status">Loading your energy figures…</p>
         <p id="dashboard-error" role="alert" hidden></p>
-        <noscript><p>Enable JavaScript to load your energy figures.</p></noscript>
+        <noscript>
+            <p>Enable JavaScript to load your energy figures.</p>
+        </noscript>
         <section id="figures" class="figures" aria-label="Energy figures" hidden>
             <article class="card">
                 <h2>Used this month</h2>
@@ -55,11 +63,88 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                 <p id="budget-projection" class="muted"></p>
             </article>
         </section>
+        <section class="card live-demo" aria-labelledby="demo-title">
+            <div class="demo-header">
+                <div>
+                    <h2 id="demo-title">Live demo</h2>
+                    <p class="muted">Simulated power readings for a household meter and its appliances.</p>
+                </div>
+                <button type="button" id="demo-toggle">Start simulation</button>
+            </div>
+            <p id="demo-status" class="muted" role="status"></p>
+            <div id="demo-readings" class="demo-readings" hidden>
+                <dl class="demo-values">
+                    <div><dt>Household power now</dt><dd id="demo-watts"></dd></div>
+                    <div><dt>Simulated meter total</dt><dd id="demo-meter"></dd></div>
+                    <div><dt>Simulation usage</dt><dd id="demo-used"></dd></div>
+                </dl>
+                <div>
+                    <h3>Appliance power</h3>
+                    <dl id="demo-appliances" class="demo-appliances"></dl>
+                    <p id="demo-time" class="muted"></p>
+                </div>
+            </div>
+        </section>
+        <section id="tracker" class="tracker" aria-labelledby="tracker-title" hidden>
+            <h2 id="tracker-title">Update your tracker</h2>
+            <div class="tracker-forms">
+                <form class="card tracker-form" data-endpoint="meter-reading" aria-labelledby="reading-title">
+                    <h3 id="reading-title">Record a meter reading</h3>
+                    <label for="meterKwh">Cumulative meter total (kWh)</label>
+                    <input id="meterKwh" name="meterKwh" type="number" min="0" max="999999" step="0.01" required>
+                    <label for="readingDate">Reading date</label>
+                    <input id="readingDate" name="readingDate" type="date" max="<?= $today ?>" value="<?= $today ?>" required>
+                    <label for="readingNote">Note (optional)</label>
+                    <input id="readingNote" name="note" maxlength="255">
+                    <button type="submit">Save reading</button>
+                    <p role="status" class="form-status"></p>
+                </form>
+                <form class="card tracker-form" data-endpoint="top-up" aria-labelledby="topup-title">
+                    <h3 id="topup-title">Record a top-up</h3>
+                    <label for="amountGhs">Amount (GH₵)</label>
+                    <input id="amountGhs" name="amountGhs" type="number" min="0.01" max="2000" step="0.01" required>
+                    <label for="topupDate">Top-up date</label>
+                    <input id="topupDate" name="topupDate" type="date" max="<?= $today ?>" value="<?= $today ?>" required>
+                    <label for="topupNote">Note (optional)</label>
+                    <input id="topupNote" name="note" maxlength="255">
+                    <button type="submit">Save top-up</button>
+                    <p role="status" class="form-status"></p>
+                </form>
+                <form class="card tracker-form" data-endpoint="budget" aria-labelledby="budget-title">
+                    <h3 id="budget-title">Budget and tariff</h3>
+                    <label for="monthlyBudgetGhs">Monthly budget (GH₵)</label>
+                    <input id="monthlyBudgetGhs" name="monthlyBudgetGhs" type="number" min="10" max="5000" step="0.01" required>
+                    <label for="tariffGhsPerKwh">Tariff (GH₵ per kWh)</label>
+                    <input id="tariffGhsPerKwh" name="tariffGhsPerKwh" type="number" min="0.10" max="10" step="0.01" required>
+                    <button type="submit">Save budget and tariff</button>
+                    <p role="status" class="form-status"></p>
+                </form>
+            </div>
+        </section>
     </main>
-    <script>
+    <script type="module" src="assets/js/live-demo.js"></script>
+    <script type="module">
+        import { request } from './assets/js/api.js';
+
+        const signOut = document.getElementById('sign-out');
+        signOut.addEventListener('click', async () => {
+            signOut.disabled = true;
+            try {
+                const { response, result } = await request('api/auth/logout.php', {});
+                if (!response.ok || result.ok !== true) throw new Error();
+                window.location.replace('login.php');
+            } catch {
+                dashboardError.textContent = 'Could not sign out. Please try again.';
+                dashboardError.hidden = false;
+                signOut.disabled = false;
+            }
+        });
+
         const dashboardStatus = document.getElementById('loading');
         const dashboardError = document.getElementById('dashboard-error');
-        const numberFormat = new Intl.NumberFormat('en-GH', { maximumFractionDigits: 2 });
+        const numberFormat = new Intl.NumberFormat('en-GH', {
+            maximumFractionDigits: 2
+        });
         const moneyFormat = new Intl.NumberFormat('en-GH', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -76,22 +161,23 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
 
         function showDashboard(data) {
             showValue('period', data.periodLabel);
-            showValue('last-reading', data.lastUpdated ? `Latest reading: ${data.lastUpdated}` : '');
+            showValue('last-reading', data.lastUpdated ?
+                `Latest reading: ${energy(data.lastReadingKwh)} on ${data.lastUpdated}` : '');
             showValue('month-usage', energy(data.totalConsumptionKwh));
             showValue('month-cost', `${money(data.monthCostGhs)} estimated cost`);
-            showValue('daily-usage', data.dailyConsumptionKwh === null
-                ? 'Not enough readings yet' : energy(data.dailyConsumptionKwh));
+            showValue('daily-usage', data.dailyConsumptionKwh === null ?
+                'Not enough readings yet' : energy(data.dailyConsumptionKwh));
             showValue('credit', money(data.estimatedCreditGhs));
             const days = data.estimatedDaysRemaining;
-            showValue('days-left', days === null ? 'Days remaining unavailable'
-                : `${days} ${days === 1 ? 'day' : 'days'} left`);
+            showValue('days-left', days === null ? 'Days remaining unavailable' :
+                `${days} ${days === 1 ? 'day' : 'days'} left`);
             showValue('estimate-basis', days === null ? '' : `Based on ${data.daysBasedOn}`);
 
             const percent = data.budgetUsedPct;
             showValue('budget-used', percent === null ? 'No budget set' : `${numberFormat.format(percent)}%`);
             showValue('budget-target', percent === null ? '' : `of ${money(data.monthlyBudgetGhs)} used`);
-            showValue('budget-projection', data.projectedMonthCostGhs === null ? ''
-                : `Projected month cost: ${money(data.projectedMonthCostGhs)}`);
+            showValue('budget-projection', data.projectedMonthCostGhs === null ? '' :
+                `Projected month cost: ${money(data.projectedMonthCostGhs)}`);
             if (percent !== null) {
                 const progress = document.getElementById('budget-progress');
                 progress.value = Math.min(100, Math.max(0, percent));
@@ -99,25 +185,36 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             }
 
             document.getElementById('figures').hidden = false;
+            const tracker = document.getElementById('tracker');
+            if (tracker.hidden) {
+                document.getElementById('monthlyBudgetGhs').value = data.monthlyBudgetGhs || '';
+                document.getElementById('tariffGhsPerKwh').value = data.tariffGhsPerKwh || '';
+                tracker.hidden = false;
+            }
         }
 
+        let refreshVersion = 0;
+
         async function loadDashboard() {
+            const version = ++refreshVersion;
             try {
-                const response = await fetch('api/dashboard/summary.php', { credentials: 'same-origin' });
+                const { response, result } = await request('api/dashboard/summary.php');
                 if (response.status === 401) {
                     window.location.replace('login.php');
                     return;
                 }
 
-                const result = await response.json();
+                if (version !== refreshVersion) return;
                 if (!response.ok || result.ok !== true) {
                     dashboardError.textContent = result.error || 'Could not load your energy figures.';
                     dashboardError.hidden = false;
                     return;
                 }
 
+                dashboardError.hidden = true;
                 showDashboard(result.data);
             } catch {
+                if (version !== refreshVersion) return;
                 dashboardError.textContent = 'Could not load your energy figures. Refresh to try again.';
                 dashboardError.hidden = false;
             } finally {
@@ -125,4 +222,65 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             }
         }
 
+        for (const form of document.querySelectorAll('.tracker-form')) {
+            const status = form.querySelector('.form-status');
+            const button = form.querySelector('button');
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (button.disabled) return;
+
+                const previousField = form.querySelector('[aria-invalid]');
+                previousField?.removeAttribute('aria-invalid');
+                previousField?.removeAttribute('aria-describedby');
+                status.classList.remove('error');
+                status.textContent = 'Saving…';
+                button.disabled = true;
+
+                try {
+                    const endpoint = form.dataset.endpoint;
+                    const { response, result } = await request(
+                        `api/tracker/${endpoint}.php`, Object.fromEntries(new FormData(form))
+                    );
+                    if (response.status === 401) {
+                        window.location.replace('login.php');
+                        return;
+                    }
+
+                    if (!response.ok || result.ok !== true) {
+                        status.classList.add('error');
+                        status.textContent = result.error || 'Could not save your changes.';
+                        const field = result.field && form.elements.namedItem(result.field);
+                        if (field) {
+                            status.id = `${endpoint}-error`;
+                            field.after(status);
+                            field.setAttribute('aria-invalid', 'true');
+                            field.setAttribute('aria-describedby', status.id);
+                            field.focus();
+                        } else {
+                            form.append(status);
+                        }
+                        return;
+                    }
+
+                    form.append(status);
+                    if (endpoint !== 'budget') form.reset();
+                    status.textContent = endpoint === 'meter-reading' ?
+                        `Reading saved. ${energy(result.data.usedSinceLastKwh)} used since your last reading.` :
+                        endpoint === 'top-up' ? 'Top-up saved.' : 'Budget and tariff saved.';
+                    await loadDashboard();
+                } catch {
+                    form.append(status);
+                    status.classList.add('error');
+                    status.textContent = 'Could not confirm the save. Refresh to check your figures.';
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        }
+
         loadDashboard();
+    </script>
+</body>
+
+</html>

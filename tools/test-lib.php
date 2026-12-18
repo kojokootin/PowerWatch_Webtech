@@ -3,56 +3,52 @@
  * Shared helpers for the PowerWatch test scripts (tasks 7.4, 9.1 and 9.2).
  *
  * Every script that uses this talks to the real HTTP endpoints, so what it
- * checks is what the front end will get. reseed() re-imports schema.sql and
- * seed.sql, which restores the team's demo password hashes, so a test run
- * leaves the database exactly as it found it.
+ * checks is what the front end will get. Reseeding drops and recreates the
+ * tables in the disposable powerwatch_test database.
  */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/../api/config/db.php';
 
 ini_set('serialize_precision', '-1');
 
-const BASE_URL      = 'http://localhost/PowerWatch_Webtech/api';
+define('BASE_URL', rtrim(getenv('POWERWATCH_TEST_API_URL') ?: '', '/'));
 const TEST_PASSWORD = 'harness-only-pw';
-const DEMO_EMAIL    = 'demo@powerwatch.test';
-const OTHER_EMAIL   = 'test2@powerwatch.test';
-const MYSQL_BIN     = '/Applications/XAMPP/xamppfiles/bin/mysql';
+const DEMO_EMAIL = 'demo@powerwatch.test';
+const OTHER_EMAIL = 'test2@powerwatch.test';
 
-$GLOBALS['pw_cookie']  = sys_get_temp_dir() . '/powerwatch-test-cookies.txt';
-$GLOBALS['pw_results'] = [];
-
-function pdo(): PDO
-{
-    static $pdo = null;
-
-    if ($pdo === null) {
-        $pdo = new PDO('mysql:host=localhost;dbname=powerwatch;charset=utf8mb4', 'root', '', [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    }
-
-    return $pdo;
+if (BASE_URL === '' || !getenv('POWERWATCH_DB_DSN') || getenv('POWERWATCH_TEST_RESET') !== '1') {
+    fwrite(STDERR, "Set POWERWATCH_TEST_API_URL, POWERWATCH_DB_DSN and POWERWATCH_TEST_RESET=1 for a disposable test instance.\n");
+    exit(1);
 }
 
-/**
- * Re-import the schema and the sample data, then give both seed accounts a
- * password this script knows. The next reseed puts the real hashes back.
- */
+$GLOBALS['pw_cookie'] = tempnam(sys_get_temp_dir(), 'powerwatch-test-');
+$GLOBALS['pw_results'] = [];
+register_shutdown_function(static function (): void {
+    if (is_file($GLOBALS['pw_cookie'])) {
+        unlink($GLOBALS['pw_cookie']);
+    }
+});
+
 function reseed(bool $withTestPasswords = true): void
 {
+    $database = db();
+    if ($database->query('SELECT DATABASE()')->fetchColumn() !== 'powerwatch_test') {
+        fwrite(STDERR, "The harness resets tables in the disposable powerwatch_test database only.\n");
+        exit(1);
+    }
+
     $root = dirname(__DIR__);
-
     foreach (['database/PowerWatch__final_database.sql', 'database/seed.sql'] as $file) {
-        $command = sprintf('%s -uroot powerwatch < %s 2>&1', escapeshellarg(MYSQL_BIN), escapeshellarg("$root/$file"));
-        exec($command, $output, $status);
-
-        if ($status !== 0) {
-            fwrite(STDERR, "Could not import $file:\n" . implode("\n", $output) . "\n");
-            exit(1);
-        }
+        $database->exec(file_get_contents("$root/$file"));
     }
 
     if ($withTestPasswords) {
-        $statement = pdo()->prepare('UPDATE users SET password_hash = ? WHERE email IN (?, ?)');
+        $statement = $database->prepare('UPDATE users SET password_hash = ? WHERE email IN (?, ?)');
         $statement->execute([password_hash(TEST_PASSWORD, PASSWORD_DEFAULT), DEMO_EMAIL, OTHER_EMAIL]);
     }
 }
@@ -100,16 +96,15 @@ function call(string $path, ?array $data = null, ?string $rawBody = null): array
 function callSignedOut(string $path, ?array $data = null): array
 {
     $saved = $GLOBALS['pw_cookie'];
-    $GLOBALS['pw_cookie'] = sys_get_temp_dir() . '/powerwatch-empty-cookies.txt';
+    $empty = tempnam(sys_get_temp_dir(), 'powerwatch-signed-out-');
+    $GLOBALS['pw_cookie'] = $empty;
 
-    if (file_exists($GLOBALS['pw_cookie'])) {
-        unlink($GLOBALS['pw_cookie']);
+    try {
+        return call($path, $data);
+    } finally {
+        unlink($empty);
+        $GLOBALS['pw_cookie'] = $saved;
     }
-
-    $response = call($path, $data);
-    $GLOBALS['pw_cookie'] = $saved;
-
-    return $response;
 }
 
 function signOutLocally(): void

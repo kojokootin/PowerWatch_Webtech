@@ -2,12 +2,14 @@
 
 require_once __DIR__ . '/response.php';
 
-session_set_cookie_params([
-    'httponly' => true,
-    'samesite' => 'Lax'
-]);
-
-session_start();
+if (!session_start([
+    'use_strict_mode' => true,
+    'cookie_httponly' => true,
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'cookie_samesite' => 'Lax',
+])) {
+    throw new RuntimeException('Could not start your sign-in session.');
+}
 
 function requireLogin() {
     if (!isset($_SESSION['user_id'])) {
@@ -21,7 +23,11 @@ function requireLogin() {
 }
 
 function signIn($userId, $username) {
-    session_regenerate_id(true);
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Could not start your sign-in session.');
+    }
+
+    $_SESSION = [];
 
     $_SESSION['user_id'] = $userId;
     $_SESSION['username'] = $username;

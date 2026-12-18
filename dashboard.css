@@ -97,3 +97,81 @@ progress {
 @media (max-width: 560px) {
     .figures { grid-template-columns: 1fr; }
 }
+.account { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; }
+
+.tracker { margin-top: 2.25rem; }
+.tracker h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+.tracker-forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.tracker-form { display: grid; gap: .55rem; }
+.tracker-form h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.tracker-form label { margin-top: .3rem; font-weight: 600; }
+.tracker-form input {
+    min-width: 0;
+    padding: .6rem;
+    border: 1px solid #899d94;
+    border-radius: .4rem;
+    font: inherit;
+    color: inherit;
+}
+.tracker-form button, .logout {
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    padding: .55rem .85rem;
+    background: #17644f;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.tracker-form button { justify-self: start; margin-top: .55rem; }
+.tracker-form button:disabled { opacity: .65; cursor: wait; }
+.logout { border-color: #a7cabc; background: transparent; }
+.form-status { margin: 0; line-height: 1.4; }
+.form-status:empty { display: none; }
+.form-status.error { color: #9f251a; }
+.tracker-form [aria-invalid="true"] { border-color: #9f251a; }
+
+.live-demo { margin-top: 1.5rem; }
+.demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+.demo-header button {
+    border: 0;
+    border-radius: .4rem;
+    padding: .55rem .85rem;
+    background: #17644f;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.demo-readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+}
+.demo-values, .demo-appliances { margin: 0; }
+.demo-values div, .demo-appliances div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    padding-block: .3rem;
+}
+.demo-values dd, .demo-appliances dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+.demo-readings h3 { margin: 0 0 .35rem; font-size: 1rem; }

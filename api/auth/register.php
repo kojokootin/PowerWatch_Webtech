@@ -22,8 +22,8 @@ $email = email($in['email'] ?? null, 'email');
 $password = $in['password'] ?? null;
 $confirmPassword = $in['confirmPassword'] ?? null;
 
-if (!is_string($password) || strlen($password) < 8) {
-    fail('Password must be at least 8 characters.', 400, 'password');
+if (!is_string($password) || strlen($password) < 8 || strlen($password) > 72 || str_contains($password, chr(0))) {
+    fail('Use a password between 8 and 72 bytes.', 400, 'password');
 }
 
 if (!is_string($confirmPassword) || $password !== $confirmPassword) {
@@ -139,6 +139,10 @@ try {
 
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
+    }
+
+    if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+        fail('That username or email is already in use.', 409);
     }
 
     error_log('PowerWatch registration: ' . $e->getMessage());

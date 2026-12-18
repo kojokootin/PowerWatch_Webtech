@@ -1,5 +1,6 @@
 SET NAMES utf8mb4;
 
+DROP TABLE IF EXISTS demo_meter_state;
 DROP TABLE IF EXISTS topups;
 DROP TABLE IF EXISTS readings;
 DROP TABLE IF EXISTS settings;

@@ -1,1 +1,43 @@
-# PowerWatch_Webtech
+# PowerWatch
+
+PowerWatch tracks prepaid electricity usage, estimated credit, and monthly spending. Enter the cumulative total shown on your meter. PowerWatch subtracts consecutive readings to calculate usage.
+
+## Run in XAMPP
+
+1. Start Apache and MySQL, and put this folder under XAMPP's `htdocs`.
+2. For a fresh setup, create the `powerwatch` database in phpMyAdmin and import `database/PowerWatch__final_database.sql`. This SQL script drops and recreates the tables. Skip the import for an existing PowerWatch database.
+3. For a local demo, import `database/seed.sql` after the schema. Use seed data only in a disposable database.
+4. Open the app's folder URL, such as `http://localhost/WebTechFinalProject/PowerWatch_Webtech/`. The folder route directs you to the dashboard if signed in or to the login page otherwise. Append `api/health.php` to check the database connection.
+
+Use PHP 8.0 or later with `pdo_mysql` and `mbstring`. The app defaults to `localhost`, database `powerwatch`, user `root`, and an empty password for local XAMPP. For a hosted instance, configure `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, and `POWERWATCH_DB_PASSWORD` in the PHP process environment. A DSN has the form `mysql:host=localhost;dbname=your_database;charset=utf8mb4`. Keep SQL and test tools out of the web root when deploying. The repository includes Apache access rules for both directories.
+
+## Run the demo
+
+Sign in with `demo@powerwatch.test` and `Demo1234!` on a freshly seeded local instance.
+
+| Action | Expected result |
+| --- | --- |
+| Sign in | 145 kWh, GH₵174.00 estimated cost, GH₵42.00 credit, 6 days left |
+| Record 18,995 kWh for 26 November 2026 | 152 kWh, GH₵33.60 credit, 4 days left |
+| Record a GH₵100 top-up for 26 November 2026 | GH₵133.60 credit, 19 days left |
+| Change the tariff to GH₵1.50 per kWh | GH₵228.00 cost, GH₵88.00 credit, 91.2% of the GH₵250 budget |
+| Sign out and create an account with GH₵50 credit and a GH₵100 top-up lasting 14 days | 7 days left, based on the sign-up estimate |
+
+The dashboard uses the month of the latest meter reading. A tariff change recalculates usage costs at the new rate.
+
+## Run the live simulation
+
+Import `database/live_demo.sql` into the existing PowerWatch database once. Then sign in and choose **Start simulation** in the dashboard's Live demo card. The app generates a sample about every two seconds. Each sample represents one simulated minute and shows instantaneous household and appliance power in watts. PowerWatch integrates the household samples into cumulative kWh.
+
+MariaDB saves one simulation state per account and resumes it after a pause or page reload. The starting total comes from the account's latest recorded meter reading. The simulated state is kept in its own table, so pausing or running the demo has no effect on recorded meter readings, credit, or budget.
+
+## Run the test harness
+
+Use an isolated local instance whose app and test runner both connect to an empty database named `powerwatch_test`. The harness drops and reseeds its tables. Set the same `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, and `POWERWATCH_DB_PASSWORD` for the app and CLI. For the CLI, also set `POWERWATCH_TEST_API_URL` to the test instance's API URL, such as `http://localhost:8080/api`, and `POWERWATCH_TEST_RESET=1`. Then run:
+
+```sh
+php tools/test-calc.php
+php tools/test-endpoints.php
+```
+
+The test runner also requires PHP's cURL extension.
