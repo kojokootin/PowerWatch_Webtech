@@ -13,6 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $userId = requireLogin()['user_id'];
 body();
 
+$samples = @file(__DIR__ . '/../../database/live_demo_samples.csv', FILE_IGNORE_NEW_LINES);
+if ($samples === false
+    || array_shift($samples) !== 'Fridge,Fan,Kettle,Other loads'
+    || $samples === []
+    || preg_grep('/^[0-9]{1,5}(,[0-9]{1,5}){3}$/D', $samples, PREG_GREP_INVERT)
+) {
+    error_log('PowerWatch live demo: saved sample dataset is missing or invalid.');
+    fail('The saved demo samples are unavailable.', 503);
+}
+
 $database = null;
 try {
     $database = db();
@@ -35,18 +45,16 @@ try {
     $query->execute([$userId]);
     $state = $query->fetch();
 
-    // Each sample is the simulated power draw for one minute.
+    // Use the saved elapsed time so playback resumes at the next row.
     $minute = (int) $state['elapsed_minutes'];
-    $fridgeWatts = $minute % 8 < 4 ? 145 : 35;
-    $fanWatts = $minute % 10 < 7 ? 65 : 0;
-    $kettleWatts = $minute % 12 >= 3 && $minute % 12 < 5 ? 1800 : 0;
+    $row = $samples[$minute % count($samples)];
+    [$fridgeWatts, $fanWatts, $kettleWatts, $unmeteredWatts] = array_map('intval', explode(',', $row));
     $appliances = [
         'Fridge' => $fridgeWatts,
         'Fan' => $fanWatts,
         'Kettle' => $kettleWatts,
     ];
 
-    $unmeteredWatts = 110 + ($minute % 5) * 14;
     $householdWatts = array_sum($appliances) + $unmeteredWatts;
     $wattMinutes = (int) $state['watt_minutes'] + $householdWatts;
     $elapsedMinutes = $minute + 1;
@@ -65,7 +73,7 @@ try {
     if (($error->errorInfo[0] ?? null) === '42S02') {
         fail('Import database/live_demo.sql before starting the simulation.', 503);
     }
-    fail('Could not generate a live sample. Try again.', 500);
+    fail('Could not play the next demo sample. Try again.', 500);
 }
 
 $usedKwh = $wattMinutes / 60000;

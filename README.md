@@ -27,9 +27,15 @@ The dashboard uses the month of the latest meter reading. A tariff change recalc
 
 ## Run the live simulation
 
-Import `database/live_demo.sql` into the existing PowerWatch database once. Then sign in and choose **Start simulation** in the dashboard's Live demo card. The app generates a sample about every two seconds. Each sample represents one simulated minute and shows instantaneous household and appliance power in watts. PowerWatch integrates the household samples into cumulative kWh.
+Import `database/live_demo.sql` into the existing PowerWatch database once. Then sign in and choose **Start simulation** in the dashboard's Live demo card. The app reads one row from the saved dummy dataset in `database/live_demo_samples.csv` about every two seconds. Each row represents one simulated minute and contains power in watts for three appliances and other household loads. Playback loops after 120 rows and the cumulative kWh keeps increasing.
 
 MariaDB saves one simulation state per account and resumes it after a pause or page reload. The starting total comes from the account's latest recorded meter reading. The simulated state is kept in its own table, so pausing or running the demo has no effect on recorded meter readings, credit, or budget.
+
+## Track appliances
+
+Import `database/appliances.sql` after setting up PowerWatch or into an existing PowerWatch database. In the dashboard, open **Your appliances** and add a device with its wattage, typical usage hours per day, and quantity.
+
+The daily estimate is wattage × hours per day × quantity ÷ 1,000. For example, two 65 W fans used for 8 hours each total 1.04 kWh/day. These estimates are based on what you enter and appear alongside your meter and simulation figures.
 
 ## Run the test harness
 

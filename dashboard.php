@@ -67,7 +67,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             <div class="demo-header">
                 <div>
                     <h2 id="demo-title">Live demo</h2>
-                    <p class="muted">Simulated power readings for a household meter and its appliances.</p>
+                    <p class="muted">Playback of sample readings for a household meter and its appliances.</p>
                 </div>
                 <button type="button" id="demo-toggle">Start simulation</button>
             </div>
@@ -121,8 +121,32 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                 </form>
             </div>
         </section>
+        <section class="tracker" aria-labelledby="appliances-title">
+            <h2 id="appliances-title">Your appliances</h2>
+            <div class="tracker-forms">
+                <form class="card tracker-form" id="appliance-form" aria-labelledby="appliance-form-title">
+                    <h3 id="appliance-form-title">Add an appliance</h3>
+                    <label for="appliance-name">Appliance name</label>
+                    <input id="appliance-name" name="name" maxlength="100" required>
+                    <label for="appliance-wattage">Power rating (W)</label>
+                    <input id="appliance-wattage" name="wattage" type="number" min="0.01" max="999999.99" step="0.01" required>
+                    <label for="appliance-hours">Hours used per day</label>
+                    <input id="appliance-hours" name="hoursPerDay" type="number" min="0" max="24" step="0.01" required>
+                    <label for="appliance-quantity">Quantity</label>
+                    <input id="appliance-quantity" name="quantity" type="number" min="1" max="65535" value="1" step="1" required>
+                    <button type="submit" disabled>Add appliance</button>
+                    <p role="status" class="form-status" id="appliance-form-status"></p>
+                </form>
+                <div class="card">
+                    <h3>Estimated daily usage</h3>
+                    <p id="appliance-list-status" class="form-status muted" role="status">Loading appliances…</p>
+                    <ul id="appliance-list" class="appliance-list"></ul>
+                </div>
+            </div>
+        </section>
     </main>
     <script type="module" src="assets/js/live-demo.js"></script>
+    <script type="module" src="assets/js/appliances.js"></script>
     <script type="module">
         import { request } from './assets/js/api.js';
 
@@ -222,7 +246,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             }
         }
 
-        for (const form of document.querySelectorAll('.tracker-form')) {
+        for (const form of document.querySelectorAll('#tracker .tracker-form')) {
             const status = form.querySelector('.form-status');
             const button = form.querySelector('button');
 
