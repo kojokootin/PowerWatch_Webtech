@@ -24,7 +24,10 @@ function setText(id, value) {
 
 async function loadStatus() {
     const data = await readerRequest('status');
-    pair.hidden = data.connected;
+    pair.hidden = data.connected || !data.canManage;
+    unpair.hidden = !data.canManage;
+    const memberNotice = document.getElementById('member-reader-notice');
+    memberNotice.hidden = data.connected || data.canManage;
     card.hidden = !data.connected;
     if (!data.connected) return;
 

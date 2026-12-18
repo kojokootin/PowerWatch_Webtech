@@ -3,11 +3,11 @@
 require_once __DIR__ . '/../lib/reader.php';
 
 readerApi('POST', true, function (PDO $database, int $userId): array {
-    readerStartAccountWrite($database, $userId);
+    $householdId = startHouseholdWrite($database, $userId, true);
     $clear = $database->prepare(
-        'UPDATE devices SET user_id = NULL, last_seen_at = NULL, battery_pct = NULL, signal = NULL WHERE user_id = ?'
+        'UPDATE devices SET user_id = NULL, household_id = NULL, last_seen_at = NULL, battery_pct = NULL, `signal` = NULL WHERE household_id = ?'
     );
-    $clear->execute([$userId]);
+    $clear->execute([$householdId]);
     $database->commit();
 
     return ['connected' => false];

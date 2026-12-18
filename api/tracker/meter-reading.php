@@ -22,22 +22,17 @@ $note = text($in['note'] ?? '', 'note', 0, 255, 'Note');
 $database = null;
 try {
     $database = db();
-    $database->beginTransaction();
-
-    // Serialize readings for each account before comparing against its latest total.
-    $lock = $database->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE');
-    $lock->execute([$me['user_id']]);
-    $lock->closeCursor();
+    $householdId = startHouseholdWrite($database, $me['user_id']);
 
     $st = $database->prepare(
         'SELECT kwh, reading_date
          FROM readings
-         WHERE user_id = ?
+         WHERE household_id = ?
          ORDER BY reading_date DESC, id DESC
          LIMIT 1'
     );
 
-    $st->execute([$me['user_id']]);
+    $st->execute([$householdId]);
     $last = $st->fetch();
 
     if (!$last) {
@@ -75,12 +70,13 @@ try {
     }
 
     $st = $database->prepare(
-        'INSERT INTO readings (user_id, kwh, reading_date, note)
-         VALUES (?, ?, ?, ?)'
+        'INSERT INTO readings (user_id, household_id, kwh, reading_date, note)
+         VALUES (?, ?, ?, ?, ?)'
     );
 
     $st->execute([
         $me['user_id'],
+        $householdId,
         $meterKwh,
         $readingDate,
         $note
@@ -88,6 +84,8 @@ try {
 
     $readingId = (int) $database->lastInsertId();
     $database->commit();
+} catch (HouseholdError $error) {
+    householdRequestError($database, $error);
 } catch (PDOException $error) {
     if ($database !== null && $database->inTransaction()) {
         $database->rollBack();

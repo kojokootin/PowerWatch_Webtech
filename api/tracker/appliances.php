@@ -12,7 +12,7 @@ if ($method !== 'GET' && $method !== 'POST') {
     fail('Use GET or POST.', 405);
 }
 
-$userId = requireLogin()['user_id'];
+$account = requireLogin();
 
 if ($method === 'POST') {
     $input = body();
@@ -33,14 +33,17 @@ if ($method === 'POST') {
     }
 }
 
+$database = null;
 try {
     $database = db();
     if ($method === 'POST') {
+        $householdId = startHouseholdWrite($database, $account['user_id']);
         $insert = $database->prepare(
-            'INSERT INTO appliances (user_id, name, wattage, hours_per_day, quantity)
-             VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO appliances (user_id, household_id, name, wattage, hours_per_day, quantity)
+             VALUES (?, ?, ?, ?, ?, ?)'
         );
-        $insert->execute([$userId, $name, $wattage, $hours, (int) $quantity]);
+        $insert->execute([$account['user_id'], $householdId, $name, $wattage, $hours, (int) $quantity]);
+        $database->commit();
         ok([
             'name' => $name,
             'dailyKwh' => round($wattage * $hours * $quantity / 1000, 7)
@@ -49,11 +52,17 @@ try {
 
     $list = $database->prepare(
         'SELECT name, wattage * hours_per_day * quantity * 0.001 AS dailyKwh
-         FROM appliances WHERE user_id = ? ORDER BY id DESC'
+         FROM appliances WHERE household_id = ? ORDER BY id DESC'
     );
-    $list->execute([$userId]);
+    $list->execute([$account['household_id']]);
     ok($list->fetchAll());
-} catch (PDOException $error) {
+} catch (RuntimeException $error) {
+    if ($database !== null && $database->inTransaction()) {
+        $database->rollBack();
+    }
+    if ($error instanceof HouseholdError) {
+        householdRequestError($database, $error);
+    }
     error_log('PowerWatch appliances: ' . $error->getMessage());
     if (($error->errorInfo[0] ?? null) === '42S02') {
         fail('Import database/appliances.sql to enable appliance tracking.', 503);

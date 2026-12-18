@@ -2,16 +2,16 @@
 
 require_once __DIR__ . '/../lib/appliances.php';
 
-applianceRequest('GET', function (PDO $database, int $userId): array {
-    $settings = $database->prepare('SELECT tariff_per_kwh FROM settings WHERE user_id = ?');
-    $settings->execute([$userId]);
+applianceRequest('GET', function (PDO $database, int $householdId): array {
+    $settings = $database->prepare('SELECT tariff_per_kwh FROM settings WHERE household_id = ?');
+    $settings->execute([$householdId]);
     $tariff = (float) $settings->fetchColumn();
 
     $list = $database->prepare(
         'SELECT id, name, category, wattage, hours_per_day, quantity
-         FROM appliances WHERE user_id = ? ORDER BY created_at DESC, id DESC'
+         FROM appliances WHERE household_id = ? ORDER BY created_at DESC, id DESC'
     );
-    $list->execute([$userId]);
+    $list->execute([$householdId]);
 
     $appliances = [];
     $totalKwh = 0.0;

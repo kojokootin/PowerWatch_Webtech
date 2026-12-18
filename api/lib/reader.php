@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/household.php';
 require_once __DIR__ . '/validate.php';
 
 const READER_PULSES_PER_KWH = 1000;
@@ -27,6 +27,8 @@ function readerApi(string $method, bool $sessionRequired, callable $action): voi
     try {
         $database = db();
         ok($action($database, $userId, $input));
+    } catch (HouseholdError $error) {
+        householdRequestError($database, $error);
     } catch (ReaderRequestError $error) {
         if ($database !== null && $database->inTransaction()) {
             $database->rollBack();
@@ -63,33 +65,21 @@ function readerInteger($input, string $field, int $min, int $max, string $label)
     return (int) $input;
 }
 
-function readerStartAccountWrite(PDO $database, int $userId): void
+function pairedReader(PDO $database, int $householdId, bool $lock = false): ?array
 {
-    $database->beginTransaction();
-    // Match the lock used when recording a meter reading manually.
-    $account = $database->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE');
-    $account->execute([$userId]);
-    if ($account->fetchColumn() === false) {
-        throw new ReaderRequestError('Account not found.', 404);
-    }
-    $account->closeCursor();
-}
-
-function pairedReader(PDO $database, int $userId, bool $lock = false): ?array
-{
-    $sql = 'SELECT id, user_id, device_code, last_seen_at, battery_pct, signal FROM devices WHERE user_id = ?';
+    $sql = 'SELECT id, user_id, household_id, device_code, last_seen_at, battery_pct, `signal` FROM devices WHERE household_id = ?';
     $query = $database->prepare($lock ? $sql . ' FOR UPDATE' : $sql);
-    $query->execute([$userId]);
+    $query->execute([$householdId]);
     return $query->fetch() ?: null;
 }
 
-function latestMeterReading(PDO $database, int $userId): ?array
+function latestMeterReading(PDO $database, int $householdId): ?array
 {
     $query = $database->prepare(
         'SELECT kwh, reading_date, reading_at FROM readings
-         WHERE user_id = ? ORDER BY reading_date DESC, id DESC LIMIT 1'
+         WHERE household_id = ? ORDER BY reading_date DESC, id DESC LIMIT 1'
     );
-    $query->execute([$userId]);
+    $query->execute([$householdId]);
     return $query->fetch() ?: null;
 }
 
@@ -97,23 +87,24 @@ function storeReaderReport(
     PDO $database, array $device, DateTimeImmutable $sentAt, int $pulses, int $battery, string $signal
 ): array {
     $userId = (int) $device['user_id'];
+    $householdId = (int) $device['household_id'];
     $deviceId = (int) $device['id'];
     $timestamp = $sentAt->format('Y-m-d H:i:s.u');
     $day = $sentAt->format('Y-m-d');
 
     $duplicate = $database->prepare(
-        'SELECT id, user_id, kwh, reader_pulses FROM readings WHERE reader_device_id = ? AND reading_at = ?'
+        'SELECT id, household_id, kwh, reader_pulses FROM readings WHERE reader_device_id = ? AND reading_at = ?'
     );
     $duplicate->execute([$deviceId, $timestamp]);
     $previous = $duplicate->fetch();
     if ($previous !== false) {
-        if ((int) $previous['user_id'] !== $userId || (int) $previous['reader_pulses'] !== $pulses) {
+        if ((int) $previous['household_id'] !== $householdId || (int) $previous['reader_pulses'] !== $pulses) {
             throw new ReaderRequestError('This report time is already in use.', 409);
         }
         return ['readingId' => (int) $previous['id'], 'lastKwh' => (float) $previous['kwh'], 'duplicate' => true];
     }
 
-    $last = latestMeterReading($database, $userId);
+    $last = latestMeterReading($database, $householdId);
     if ($last === null) {
         throw new ReaderRequestError('Add a starting meter reading before reporting.', 409);
     }
@@ -122,9 +113,9 @@ function storeReaderReport(
     }
 
     $daily = $database->prepare(
-        'SELECT COALESCE(SUM(reader_pulses), 0) FROM readings WHERE user_id = ? AND reading_date = ?'
+        'SELECT COALESCE(SUM(reader_pulses), 0) FROM readings WHERE household_id = ? AND reading_date = ?'
     );
-    $daily->execute([$userId, $day]);
+    $daily->execute([$householdId, $day]);
     if ((int) $daily->fetchColumn() + $pulses > READER_DAILY_PULSE_LIMIT) {
         throw new ReaderRequestError('Reader usage cannot exceed 100 kWh per day.', 422);
     }
@@ -134,13 +125,13 @@ function storeReaderReport(
         throw new ReaderRequestError('The meter total exceeds the supported range.', 422);
     }
     $insert = $database->prepare(
-        "INSERT INTO readings (user_id, reading_date, kwh, source, reading_at, reader_device_id, reader_pulses)
-         VALUES (?, ?, ?, 'reader', ?, ?, ?)"
+        "INSERT INTO readings (user_id, household_id, reading_date, kwh, source, reading_at, reader_device_id, reader_pulses)
+         VALUES (?, ?, ?, ?, 'reader', ?, ?, ?)"
     );
-    $insert->execute([$userId, $day, $kwh, $timestamp, $deviceId, $pulses]);
+    $insert->execute([$userId, $householdId, $day, $kwh, $timestamp, $deviceId, $pulses]);
     $readingId = (int) $database->lastInsertId();
 
-    $update = $database->prepare('UPDATE devices SET last_seen_at = ?, battery_pct = ?, signal = ? WHERE id = ?');
+    $update = $database->prepare('UPDATE devices SET last_seen_at = ?, battery_pct = ?, `signal` = ? WHERE id = ?');
     $update->execute([gmdate('Y-m-d H:i:s'), $battery, $signal, $deviceId]);
 
     return ['readingId' => $readingId, 'lastKwh' => $kwh, 'duplicate' => false];

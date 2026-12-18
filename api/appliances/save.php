@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../lib/appliances.php';
 
-applianceRequest('POST', function (PDO $database, int $userId, array $input): array {
+applianceRequest('POST', function (PDO $database, int $householdId, array $input, int $userId): array {
     $id = array_key_exists('applianceId', $input) ? applianceId($input['applianceId']) : null;
     $name = text($input['name'] ?? null, 'name', 1, 60, 'Appliance name');
     $category = $input['category'] ?? 'other';
@@ -20,23 +20,23 @@ applianceRequest('POST', function (PDO $database, int $userId, array $input): ar
 
     if ($id === null) {
         $save = $database->prepare(
-            'INSERT INTO appliances (name, category, wattage, hours_per_day, quantity, user_id)
-             VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO appliances (name, category, wattage, hours_per_day, quantity, household_id, user_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
-        $save->execute([...$values, $userId]);
+        $save->execute([...$values, $householdId, $userId]);
         return ['applianceId' => (int) $database->lastInsertId()];
     }
 
     $save = $database->prepare(
         'UPDATE appliances SET name = ?, category = ?, wattage = ?, hours_per_day = ?, quantity = ?
-         WHERE user_id = ? AND id = ?'
+         WHERE household_id = ? AND id = ?'
     );
-    $save->execute([...$values, $userId, $id]);
+    $save->execute([...$values, $householdId, $id]);
     if ($save->rowCount() === 0) {
-        $exists = $database->prepare('SELECT id FROM appliances WHERE user_id = ? AND id = ?');
-        $exists->execute([$userId, $id]);
+        $exists = $database->prepare('SELECT id FROM appliances WHERE household_id = ? AND id = ?');
+        $exists->execute([$householdId, $id]);
         if ($exists->fetchColumn() === false) {
-            fail('Appliance not found.', 404);
+            throw new HouseholdError('Appliance not found.', 404);
         }
     }
 

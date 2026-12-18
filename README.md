@@ -53,6 +53,14 @@ A device sends JSON to `POST api/reader/report.php` every 15 minutes. Provide `d
 
 The local demo keys are `PowerWatch-Demo-Reader-One` for `PW-4K7Q2M` and `PowerWatch-Demo-Reader-Two` for `PW-8P3R5N`. Skip the demo seed on a hosted instance and use separately provisioned keys.
 
+## Share a household
+
+On an existing XAMPP installation, back up the database, then import `database/households.sql` once after the appliance and smart reader schemas. If you are setting up a fresh demo, import `database/seed.sql` before `database/households.sql` so the migration can assign the seeded accounts and their records. It creates one home household for each existing user and assigns existing meter readings, top-ups, settings, appliances, and paired readers to it.
+
+Open **Household** from the dashboard. The manager can invite an email address. The recipient signs in and accepts from their own **Household** page. Invitations appear in PowerWatch. Members share the meter totals, top-ups, appliance list, and reader status. Managers control budget, tariff, meter ID, membership, and reader pairing.
+
+Joining switches the active household without combining meter histories. If a manager removes a member, that member returns to their original household. A manager with other active members must remove those members before joining another household.
+
 ## Run the test harness
 
 Use an isolated local instance whose app and test runner both connect to an empty database named `powerwatch_test`. The harness drops and reseeds its tables. Set the same `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, and `POWERWATCH_DB_PASSWORD` for the app and CLI. For the CLI, also set `POWERWATCH_TEST_API_URL` to the test instance's API URL, such as `http://localhost:8080/api`, and `POWERWATCH_TEST_RESET=1`. Then run:

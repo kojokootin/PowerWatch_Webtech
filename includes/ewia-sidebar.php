@@ -3,7 +3,8 @@ $workspacePages = [
     'dashboard' => ['Overview', '⌂', 'dashboard.php'],
     'appliances' => ['Appliances', '▦', 'appliances.php'],
     'tracker' => ['Electricity tracker', '◷', 'dashboard.php#tracker'],
-    'reader' => ['Smart reader', '◉', 'reader.php']
+    'reader' => ['Smart reader', '◉', 'reader.php'],
+    'household' => ['Household', '⌂', 'household.php']
 ];
 ?>
 <aside class="sidebar" id="sidebar">

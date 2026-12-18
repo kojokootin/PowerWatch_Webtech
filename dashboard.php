@@ -23,6 +23,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             <div class="account">
                 <a href="appliances.php">Appliances</a>
                 <a href="reader.php">Smart reader</a>
+                <a href="household.php">Household</a>
                 <span><?= $username ?></span>
                 <button class="logout" id="sign-out" type="button">Sign out</button>
             </div>
@@ -121,7 +122,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     <button type="submit">Save top-up</button>
                     <p role="status" class="form-status"></p>
                 </form>
-                <form class="card tracker-form" data-endpoint="budget" aria-labelledby="budget-title">
+                <form class="card tracker-form" data-endpoint="budget" aria-labelledby="budget-title" data-manager-only hidden>
                     <h3 id="budget-title">Budget and tariff</h3>
                     <label for="monthlyBudgetGhs">Monthly budget (GH₵)</label>
                     <input id="monthlyBudgetGhs" name="monthlyBudgetGhs" type="number" min="10" max="5000" step="0.01" required>
@@ -130,7 +131,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     <button type="submit">Save budget and tariff</button>
                     <p role="status" class="form-status"></p>
                 </form>
-                <form class="card tracker-form" data-endpoint="meter-id" aria-labelledby="meter-id-title">
+                <form class="card tracker-form" data-endpoint="meter-id" aria-labelledby="meter-id-title" data-manager-only hidden>
                     <h3 id="meter-id-title">Meter settings</h3>
                     <label for="saved-meter-id">Meter ID</label>
                     <input id="saved-meter-id" name="meterId" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,31}" aria-describedby="saved-meter-id-hint">
@@ -229,6 +230,9 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             }
 
             document.getElementById('figures').hidden = false;
+            for (const form of document.querySelectorAll('[data-manager-only]')) {
+                form.hidden = data.householdRole !== 'manager';
+            }
             const tracker = document.getElementById('tracker');
             if (tracker.hidden) {
                 document.getElementById('monthlyBudgetGhs').value = data.monthlyBudgetGhs || '';

@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail('Use POST.', 405);
 }
 
-$userId = requireLogin()['user_id'];
+$me = requireManager();
 $input = body();
 
 if (!array_key_exists('meterId', $input)) {
@@ -20,19 +20,27 @@ if (!array_key_exists('meterId', $input)) {
 
 $meterId = meterId($input['meterId']);
 
+$database = null;
 try {
     $database = db();
-    $update = $database->prepare('UPDATE settings SET meter_id = ? WHERE user_id = ?');
-    $update->execute([$meterId, $userId]);
+    $householdId = startHouseholdWrite($database, $me['user_id'], true);
+    $update = $database->prepare('UPDATE settings SET meter_id = ? WHERE household_id = ?');
+    $update->execute([$meterId, $householdId]);
 
     if ($update->rowCount() === 0) {
-        $query = $database->prepare('SELECT user_id FROM settings WHERE user_id = ?');
-        $query->execute([$userId]);
+        $query = $database->prepare('SELECT user_id FROM settings WHERE household_id = ?');
+        $query->execute([$householdId]);
         if ($query->fetch() === false) {
-            fail('Dashboard settings are missing for this account.', 404);
+            throw new HouseholdError('Household settings not found.', 404);
         }
     }
+    $database->commit();
+} catch (HouseholdError $error) {
+    householdRequestError($database, $error);
 } catch (PDOException $error) {
+    if ($database !== null && $database->inTransaction()) {
+        $database->rollBack();
+    }
     error_log('PowerWatch meter ID: ' . $error->getMessage());
     if (($error->errorInfo[0] ?? null) === '42S22') {
         fail('Import database/meter_id.sql to enable meter IDs.', 503);

@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS devices (
     api_key_hash VARCHAR(255) NOT NULL,
     last_seen_at DATETIME NULL,
     battery_pct TINYINT UNSIGNED NULL,
-    signal ENUM('good', 'fair', 'poor') NULL,
+    `signal` ENUM('good', 'fair', 'poor') NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_devices_code (device_code),

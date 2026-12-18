@@ -10,7 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail('Use POST for a new demo sample.', 405);
 }
 
-$userId = requireLogin()['user_id'];
+$account = requireLogin();
+$userId = $account['user_id'];
 body();
 
 $samples = @file(__DIR__ . '/../../database/live_demo_samples.csv', FILE_IGNORE_NEW_LINES);
@@ -31,12 +32,12 @@ try {
     $initialize = $database->prepare(
         'INSERT INTO demo_meter_state (user_id, starting_kwh)
          SELECT ?, COALESCE((
-             SELECT kwh FROM readings WHERE user_id = ?
+             SELECT kwh FROM readings WHERE household_id = ?
              ORDER BY reading_date DESC, id DESC LIMIT 1
          ), 0)
          ON DUPLICATE KEY UPDATE user_id = demo_meter_state.user_id'
     );
-    $initialize->execute([$userId, $userId]);
+    $initialize->execute([$userId, $account['household_id']]);
 
     $query = $database->prepare(
         'SELECT starting_kwh, elapsed_minutes, watt_minutes

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../lib/reader.php';
 readerApi('POST', false, function (PDO $database, ?int $userId, array $input): array {
     $code = readerCode($input['device_code'] ?? null, 'device_code');
     $key = $input['key'] ?? null;
-    $lookup = $database->prepare('SELECT id, user_id, api_key_hash FROM devices WHERE device_code = ?');
+    $lookup = $database->prepare('SELECT id, household_id, api_key_hash FROM devices WHERE device_code = ?');
     $lookup->execute([$code]);
     $device = $lookup->fetch();
     if (!is_string($key) || strlen($key) > 72 || $device === false ||
@@ -13,7 +13,7 @@ readerApi('POST', false, function (PDO $database, ?int $userId, array $input): a
     ) {
         fail('Invalid reader credentials.', 401);
     }
-    if ($device['user_id'] === null) {
+    if ($device['household_id'] === null) {
         return ['accepted' => false];
     }
 
@@ -36,9 +36,10 @@ readerApi('POST', false, function (PDO $database, ?int $userId, array $input): a
         fail('Send a valid timestamp no later than one minute from now.', 400, 'sent_at');
     }
 
-    $owner = (int) $device['user_id'];
-    readerStartAccountWrite($database, $owner);
-    $paired = pairedReader($database, $owner, true);
+    $householdId = (int) $device['household_id'];
+    $database->beginTransaction();
+    lockHousehold($database, $householdId);
+    $paired = pairedReader($database, $householdId, true);
     if ($paired === null || (int) $paired['id'] !== (int) $device['id']) {
         $database->rollBack();
         return ['accepted' => false];

@@ -1,5 +1,7 @@
 SET NAMES utf8mb4;
 
+DROP TABLE IF EXISTS household_invites;
+DROP TABLE IF EXISTS household_members;
 DROP TABLE IF EXISTS appliances;
 DROP TABLE IF EXISTS demo_meter_state;
 DROP TABLE IF EXISTS topups;
@@ -7,6 +9,7 @@ DROP TABLE IF EXISTS readings;
 DROP TABLE IF EXISTS devices;
 DROP TABLE IF EXISTS settings;
 DROP TABLE IF EXISTS tips;
+DROP TABLE IF EXISTS households;
 DROP TABLE IF EXISTS users;
 
 -- 1. users: one row per account (sign up / log in)

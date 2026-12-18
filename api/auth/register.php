@@ -101,16 +101,18 @@ try {
     ]);
 
     $userId = (int) $pdo->lastInsertId();
+    $householdId = createHomeHousehold($pdo, $userId, $username);
 
     $st = $pdo->prepare(
         'INSERT INTO settings
-         (user_id, meter_id, tariff_per_kwh, monthly_budget, opening_credit,
+         (user_id, household_id, meter_id, tariff_per_kwh, monthly_budget, opening_credit,
           opening_credit_at, usual_topup_amount, usual_topup_days)
-         VALUES (?, ?, 1.2000, 250.00, ?, NOW(), ?, ?)'
+         VALUES (?, ?, ?, 1.2000, 250.00, ?, NOW(), ?, ?)'
     );
 
     $st->execute([
         $userId,
+        $householdId,
         $meterId,
         $openingCreditGhs,
         $usualTopUpGhs,
@@ -118,12 +120,13 @@ try {
     ]);
 
     $st = $pdo->prepare(
-        'INSERT INTO readings (user_id, kwh, reading_date, note)
-         VALUES (?, ?, CURDATE(), ?)'
+        'INSERT INTO readings (user_id, household_id, kwh, reading_date, note)
+         VALUES (?, ?, ?, CURDATE(), ?)'
     );
 
     $st->execute([
         $userId,
+        $householdId,
         $meterKwh,
         'Starting reading'
     ]);

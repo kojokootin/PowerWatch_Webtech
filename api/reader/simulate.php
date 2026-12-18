@@ -5,14 +5,14 @@ require_once __DIR__ . '/../lib/reader.php';
 readerApi('POST', true, function (PDO $database, int $userId, array $input): array {
     $hours = readerInteger($input['hours'] ?? 1, 'hours', 1, 24, 'Hours');
 
-    readerStartAccountWrite($database, $userId);
-    $device = pairedReader($database, $userId, true);
+    $householdId = startHouseholdWrite($database, $userId);
+    $device = pairedReader($database, $householdId, true);
     if ($device === null) {
         throw new ReaderRequestError('Pair a reader before running the simulation.', 409);
     }
 
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-    $last = latestMeterReading($database, $userId);
+    $last = latestMeterReading($database, $householdId);
     $lastReport = isset($last['reading_at']) ? new DateTimeImmutable($last['reading_at'], new DateTimeZone('UTC')) : null;
     $sentAt = $lastReport !== null && $lastReport > $now ? $lastReport : $now;
     $quarterHourPulses = [150, 250, 350, 250];

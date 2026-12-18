@@ -30,6 +30,7 @@ $activePage = 'reader';
             </div>
             <p id="reader-message" class="reader-message" role="status">Loading reader…</p>
 
+            <p id="member-reader-notice" hidden>Your household manager can pair a reader.</p>
             <form class="card reader-panel" id="pairForm" hidden>
                 <div class="card-heading"><div><h3>Pair a reader</h3></div></div>
                 <div class="field">

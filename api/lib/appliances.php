@@ -14,13 +14,28 @@ function applianceRequest(string $method, callable $action): void
         fail("Use $method.", 405);
     }
 
-    $userId = requireLogin()['user_id'];
+    $account = requireLogin();
     $input = $method === 'POST' ? body() : [];
+    $database = null;
     try {
-        ok($action(db(), $userId, $input));
-    } catch (PDOException $error) {
+        $database = db();
+        $householdId = $method === 'POST'
+            ? startHouseholdWrite($database, $account['user_id'])
+            : $account['household_id'];
+        $result = $action($database, $householdId, $input, $account['user_id']);
+        if ($database->inTransaction()) {
+            $database->commit();
+        }
+        ok($result);
+    } catch (RuntimeException $error) {
+        if ($database !== null && $database->inTransaction()) {
+            $database->rollBack();
+        }
+        if ($error instanceof HouseholdError) {
+            householdRequestError($database, $error);
+        }
         error_log('PowerWatch appliances: ' . $error->getMessage());
-        $state = $error->errorInfo[0] ?? '';
+        $state = $error instanceof PDOException ? ($error->errorInfo[0] ?? '') : '';
         if ($state === '42S02') {
             fail('Import database/appliances.sql to enable appliance tracking.', 503);
         }
