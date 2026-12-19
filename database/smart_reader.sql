@@ -1,3 +1,5 @@
+/* @author enoch.nartey */
+
 CREATE TABLE IF NOT EXISTS devices (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NULL,

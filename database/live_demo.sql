@@ -1,3 +1,5 @@
+/* @author enoch.nartey */
+
 CREATE TABLE IF NOT EXISTS demo_meter_state (
     user_id INT UNSIGNED NOT NULL,
     starting_kwh DECIMAL(10,2) NOT NULL,

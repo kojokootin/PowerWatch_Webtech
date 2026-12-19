@@ -1,3 +1,5 @@
+/* @author enoch.nartey */
+
 -- Run once after the appliances and smart reader schemas.
 CREATE TABLE households (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,

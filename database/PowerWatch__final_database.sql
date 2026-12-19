@@ -1,3 +1,5 @@
+/* @author enoch.nartey */
+
 SET NAMES utf8mb4;
 
 DROP TABLE IF EXISTS household_invites;
