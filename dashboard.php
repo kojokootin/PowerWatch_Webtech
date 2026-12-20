@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/require-login.php';
 
 $today = (new DateTimeImmutable('today', new DateTimeZone('Africa/Accra')))->format('Y-m-d');
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$activePage = 'dashboard';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -17,21 +18,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
 </head>
 
 <body>
-    <header class="topbar">
-        <div class="wrap">
-            <span class="wordmark">PowerWatch</span>
-            <div class="account">
-                <a href="appliances.php">Appliances</a>
-                <a href="reader.php">Smart reader</a>
-                <a href="household.php">Household</a>
-                <a href="history.php">History</a>
-                <a href="profile.php">Profile</a>
-                <a href="settings.php">Settings</a>
-                <span><?= $username ?></span>
-                <button class="logout" id="sign-out" type="button">Sign out</button>
-            </div>
-        </div>
-    </header>
+    <?php include __DIR__ . '/includes/topnav.php'; ?>
     <main class="wrap" aria-labelledby="dashboard-title">
         <div class="overview">
             <div>

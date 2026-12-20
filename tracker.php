@@ -3,7 +3,7 @@
 header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
-$currentPage = 'tracker';
+$activePage = 'tracker';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +15,7 @@ $currentPage = 'tracker';
     <link rel="stylesheet" href="tracker.css">
 </head>
 <body>
-    <?php require __DIR__ . '/includes/app-header.php'; ?>
+    <?php include __DIR__ . '/includes/topnav.php'; ?>
     <main class="wrap" aria-labelledby="tracker-title">
         <div class="overview">
             <div>
@@ -165,5 +165,6 @@ $currentPage = 'tracker';
             showToast('Saved. Tariff is now ' + cedi(data.tariffGhsPerKwh) + ' per kWh.');
         });
     </script>
+    <script type="module" src="assets/js/signout.js"></script>
 </body>
 </html>

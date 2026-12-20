@@ -4,6 +4,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$activePage = 'appliances';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,15 +16,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
     <link rel="stylesheet" href="appliances.css">
 </head>
 <body>
-    <header class="topbar">
-        <div class="wrap">
-            <span class="wordmark">PowerWatch</span>
-            <nav aria-label="Account navigation" class="account">
-                <a href="dashboard.php">Dashboard</a>
-                <span><?= $username ?></span>
-            </nav>
-        </div>
-    </header>
+    <?php include __DIR__ . '/includes/topnav.php'; ?>
 
     <main class="wrap">
         <div class="overview"><h1>Appliances</h1></div>
@@ -68,5 +61,6 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
         <noscript><p>Enable JavaScript to manage appliances.</p></noscript>
     </main>
     <script type="module" src="assets/js/manage-appliances.js"></script>
+    <script type="module" src="assets/js/signout.js"></script>
 </body>
 </html>

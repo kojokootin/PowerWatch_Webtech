@@ -10,6 +10,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$activePage = 'profile';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,20 +22,7 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
     <link rel="stylesheet" href="account.css">
 </head>
 <body>
-    <header class="topbar">
-        <div class="wrap">
-            <span class="wordmark">PowerWatch</span>
-            <nav aria-label="Account navigation" class="account">
-                <a href="dashboard.php">Dashboard</a>
-                <a href="appliances.php">Appliances</a>
-                <a href="reader.php">Smart reader</a>
-                <a href="household.php">Household</a>
-                <a href="history.php">History</a>
-                <a href="settings.php">Settings</a>
-                <span><?= $username ?></span>
-            </nav>
-        </div>
-    </header>
+    <?php include __DIR__ . '/includes/topnav.php'; ?>
 
     <main class="wrap">
         <div class="overview"><h1>My profile</h1></div>
@@ -83,5 +71,6 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
         <noscript><p>Enable JavaScript to view your profile.</p></noscript>
     </main>
     <script type="module" src="assets/js/profile.js"></script>
+    <script type="module" src="assets/js/signout.js"></script>
 </body>
 </html>

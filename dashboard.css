@@ -186,3 +186,93 @@ progress {
 .appliance-list li + li { margin-top: .45rem; }
 
 .account a { color: inherit; text-underline-offset: .2em; }
+
+/* ------------------------------------------------- shared header (topnav) */
+/*
+ * Variables the reader and household stylesheets expect. They were written
+ * against assets/css/style.css; those two pages now use this file instead.
+ */
+:root {
+    --muted: #4a635a;
+    --line: #dde6e1;
+    --red: #a5342b;
+}
+
+.account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1rem;
+}
+
+.account a { color: #dcf0e7; }
+.account a.here { text-decoration: none; font-weight: 700; color: white; }
+
+/* Panels the reader and household pages lay out in two columns. */
+.page-intro { margin-bottom: 1.5rem; }
+.page-intro h2 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -.03em; }
+.page-intro p { margin: 0; color: var(--muted); }
+
+.panel-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.field { display: flex; flex-direction: column; }
+
+/*
+ * The reader and household pages came from the EWIA stylesheet, which styled
+ * their inputs and buttons globally. Give them the same look the tracker
+ * forms have, scoped to those two pages' own containers.
+ */
+.reader-panel label,
+.household-grid label,
+.field label { margin-top: .3rem; font-weight: 600; }
+
+.reader-panel input,
+.household-grid input,
+.field input,
+.field select {
+    min-width: 0;
+    padding: .6rem;
+    border: 1px solid #899d94;
+    border-radius: .4rem;
+    font: inherit;
+    color: inherit;
+    background: white;
+}
+
+.reader-panel button,
+.household-grid button,
+.reader-actions button,
+.household-actions button {
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    padding: .55rem .85rem;
+    background: #17644f;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.reader-panel button.subtle,
+.household-grid button.subtle,
+.household-actions button.subtle {
+    background: white;
+    color: #17644f;
+    border-color: #a7cabc;
+}
+
+.field { gap: .35rem; margin-bottom: .2rem; }
+
+/* .grid came from the EWIA stylesheet; household.php still uses it. */
+.grid { display: grid; gap: 1rem; }
+.card-heading h3 { margin: 0 0 .25rem; font-size: 1.15rem; }
+.card-heading p { margin: 0; color: var(--muted); }
+.card + .card { margin-top: 0; }
+
+@media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr !important; }
+}
