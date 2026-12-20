@@ -1,0 +1,141 @@
+/*
+ * Styling for history.php, profile.php and settings.php.
+ * Loads after assets/css/style.css and the EWIA bridge, and only adds what
+ * a two-column form layout, a data table, and the month picker.
+ */
+
+.account-layout,
+.history-totals {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+@media (min-width: 46rem) {
+    .account-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+/* ------------------------------------------------------------- the table */
+
+.history-table-card { margin-bottom: 1rem; }
+
+/* A narrow phone scrolls the table sideways rather than crushing it. */
+.table-scroll {
+    overflow-x: auto;
+    margin-inline: calc(clamp(1.2rem, 3vw, 1.85rem) * -1);
+    padding-inline: clamp(1.2rem, 3vw, 1.85rem);
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .95rem;
+}
+
+.history-table th,
+.history-table td {
+    text-align: left;
+    padding: .7rem .6rem;
+    border-bottom: 1px solid #dde6e1;
+    vertical-align: top;
+}
+
+.history-table th {
+    font-size: .8rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #4a635a;
+    white-space: nowrap;
+}
+
+.history-table tbody tr:last-child td { border-bottom: 0; }
+.history-table tbody tr:hover { background: #f1f6f3; }
+
+.history-table .numeric {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.history-table td:first-child { white-space: nowrap; }
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------- month picker and edit */
+
+.month-picker {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.month-picker label {
+    font-weight: 650;
+    color: #17644f;
+}
+
+.month-picker input {
+    padding: .55rem .7rem;
+    border: 1px solid #c7d6cf;
+    border-radius: .5rem;
+    background: white;
+    font: inherit;
+    color: inherit;
+}
+
+.history-editor { margin-bottom: 1rem; }
+
+/* Screen-reader-only text, for table captions and icon-only headings. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- buttons */
+/*
+ * Same look as .appliance-actions in appliances.css. Repeated here rather
+ * than loading that whole stylesheet on pages that have no appliances.
+ */
+.form-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.form-actions button { margin-top: .55rem; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; }
+
+/* These sit in a table row, so they get their own look rather than
+   inheriting the tracker form buttons. */
+.row-actions button {
+    padding: 5px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.row-actions button:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+}
+
+.form-actions .subtle,
+.row-actions .subtle {
+    background: var(--surface);
+    color: var(--green);
+    border-color: var(--line);
+}

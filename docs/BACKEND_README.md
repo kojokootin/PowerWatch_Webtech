@@ -8,57 +8,9 @@ the server works out usage, cost, estimated credit, days left and budget used.
 PHP 8 + MySQL/MariaDB on XAMPP. All endpoints reply in JSON. The browser never
 calculates anything and never sees a user id.
 
-## Run it
+## Set up the database
 
-1. **Put the project in XAMPP.** The folder must sit in `htdocs`, e.g.
-   `/Applications/XAMPP/xamppfiles/htdocs/PowerWatch_Webtech`
-   (Windows: `C:\xampp\htdocs\PowerWatch_Webtech`).
-2. **Start Apache and MySQL** in the XAMPP control panel.
-3. **Create the database.** In phpMyAdmin (`http://localhost/phpmyadmin`), make a
-   database called `powerwatch` with collation `utf8mb4_general_ci`.
-4. **Import, in this order:**
-   - `database/PowerWatch__final_database.sql` — the tables
-   - `database/seed.sql` — the two demo accounts and their sample data
-5. **Check it.** `http://localhost/PowerWatch_Webtech/api/health.php` should show
-   `{"ok":true,"db":"connected"}`.
-6. **Sign in.** `http://localhost/PowerWatch_Webtech/login.php`
-
-### Demo accounts
-
-| Username | Email | Password | Role |
-| --- | --- | --- | --- |
-| `ama` | `demo@powerwatch.test` | `Demo1234!` | household_manager |
-| `kofi` | `test2@powerwatch.test` | `Demo1234!` | student |
-
-Signed in as `ama` the dashboard shows **145 kWh · GH₵174.00 · credit GH₵42.00 ·
-6 days left · 69.6%**. Anything else means the import did not run or ran out of
-order.
-
-### Reset the demo
-
-Import **both** files again, in the same order as step 4:
-
-```
-database/PowerWatch__final_database.sql
-database/seed.sql
-```
-
-The schema file drops and recreates the tables; `seed.sql` only inserts, so
-importing it on its own fails with `Duplicate entry '1' for key 'PRIMARY'`. Do
-this before any demo, so the figures start fresh.
-
-Quicker, from the project root:
-
-```bash
-mysql -uroot powerwatch < database/PowerWatch__final_database.sql
-mysql -uroot powerwatch < database/seed.sql
-```
-
-Or just run any of the test scripts below — each one reseeds and leaves the
-database clean.
-
-> **If sign-in fails with "Email or password is incorrect."** the usual cause is
-> the database name not matching. Check `dbname=` in `api/config/db.php`.
+Follow [Run in XAMPP](../README.md#run-in-xampp) for the current schema, migration order, and optional demo data.
 
 ## Layout
 

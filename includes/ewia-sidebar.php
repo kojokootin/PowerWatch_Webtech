@@ -3,6 +3,7 @@ $workspacePages = [
     'dashboard' => ['Overview', '⌂', 'dashboard.php'],
     'appliances' => ['Appliances', '▦', 'appliances.php'],
     'tracker' => ['Electricity tracker', '◷', 'tracker.php'],
+    'history' => ['History', '◷', 'history.php'],
     'reader' => ['Smart reader', '◉', 'reader.php'],
     'household' => ['Household', '⌂', 'household.php']
 ];
@@ -17,6 +18,7 @@ $workspacePages = [
     </nav>
     <div class="side-label side-label-bottom">ACCOUNT</div>
     <nav class="nav-links" aria-label="Account">
+        <a href="profile.php" <?= $activePage === 'profile' ? 'class="active" aria-current="page"' : '' ?>><span aria-hidden="true">♙</span> Profile</a>
         <a href="settings.php" <?= $activePage === 'settings' ? 'class="active" aria-current="page"' : '' ?>><span aria-hidden="true">⚙</span> Settings</a>
     </nav>
     <div class="sidebar-bottom">
