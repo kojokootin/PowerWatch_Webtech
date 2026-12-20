@@ -32,7 +32,7 @@
 }
 
 .signup-fields small {
-    color: #42574d;
+    color: var(--muted);
     line-height: 1.4;
 }
 
@@ -40,21 +40,11 @@
     width: 100%;
     min-height: 3rem;
     padding: .75rem;
-    border: 1px solid #879d92;
+    border: 1px solid var(--line);
     border-radius: .5rem;
-    background: #fff;
+    background: var(--surface);
     color: inherit;
     font: inherit;
-}
-
-#signupError {
-    margin: 0;
-    color: #9f251a;
-    font-size: .95rem;
-}
-
-#signupError:not(:empty) {
-    margin-bottom: 1rem;
 }
 
 @media (max-width: 780px) {
@@ -71,7 +61,7 @@
 }
 
 .signup-error {
-    color: #9f251a;
+    color: var(--red);
     margin: .35rem 0 0;
 }
 

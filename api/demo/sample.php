@@ -14,7 +14,8 @@ $account = requireLogin();
 $userId = $account['user_id'];
 body();
 
-$samples = @file(__DIR__ . '/../../database/live_demo_samples.csv', FILE_IGNORE_NEW_LINES);
+$samplesPath = appConfig()['demo_samples_file'] ?? __DIR__ . '/../../database/live_demo_samples.csv';
+$samples = @file($samplesPath, FILE_IGNORE_NEW_LINES);
 if ($samples === false
     || array_shift($samples) !== 'Fridge,Fan,Kettle,Other loads'
     || $samples === []

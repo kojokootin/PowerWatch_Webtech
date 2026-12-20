@@ -996,3 +996,12 @@ td
         gap:8px
     }
 }
+
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.btn:disabled { opacity: .65; cursor: wait; }
+.sidebar .logout-link { background: transparent; border: 0; font: inherit; }
+[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] .btn { color: var(--bg); }
+[data-theme="dark"] .btn-secondary, [data-theme="dark"] .btn-ghost { color: var(--text); }
+[data-theme="dark"] .delete-confirmation { color: white; }

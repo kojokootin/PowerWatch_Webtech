@@ -1,16 +1,18 @@
+<?php require_once __DIR__ . '/api/config/app.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create an account | PowerWatch</title>
+    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="login.css">
     <link rel="stylesheet" href="signup.css">
 </head>
 <body>
     <main class="auth-page signup-page">
         <section class="auth-visual">
-            <a class="brand" href="login.php">PowerWatch <small>BY EWIA</small></a>
+            <a class="brand" href="login.php"><img src="assets/images/logo/powerwatch-mark.svg" alt=""><span>PowerWatch <small>BY EWIA</small></span></a>
             <div class="auth-message">
                 <h1>Understand your energy use.</h1>
                 <p>Enter your current meter reading and track your household electricity and top-ups.</p>
@@ -18,6 +20,9 @@
         </section>
         <section class="auth-form-side" aria-labelledby="signupHeading">
             <div class="auth-form">
+                <div class="auth-form-tools">
+                    <button class="icon-button" id="themeToggle" type="button" aria-label="Dark theme" aria-pressed="false">◐</button>
+                </div>
                 <h2 id="signupHeading">Create an account</h2>
                 <form id="signup-form" action="api/auth/register.php" method="post">
                     <fieldset>
@@ -87,5 +92,6 @@
         </section>
     </main>
     <script type="module" src="assets/js/signup.js"></script>
+    <script type="module" src="assets/js/ewia-theme.js"></script>
 </body>
 </html>

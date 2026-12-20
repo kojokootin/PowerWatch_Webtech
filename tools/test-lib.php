@@ -45,7 +45,8 @@ function reseed(bool $withTestPasswords = true): void
     $root = dirname(__DIR__);
     foreach ([
         'database/PowerWatch__final_database.sql', 'database/seed.sql',
-        'database/appliances.sql', 'database/smart_reader.sql', 'database/households.sql'
+        'database/appliances.sql', 'database/smart_reader.sql', 'database/households.sql',
+        'database/password_resets.sql', 'database/login_attempts.sql'
     ] as $file) {
         $database->exec(file_get_contents("$root/$file"));
     }

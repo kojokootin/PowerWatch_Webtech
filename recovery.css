@@ -1,0 +1,10 @@
+[hidden] { display: none !important; }
+.recovery-status { margin: .8rem 0 0; }
+.recovery-status:empty { display: none; }
+.recovery-status.error { color: var(--red, #9f251a); }
+.recovery-card { margin-bottom: 1rem; max-width: 44rem; }
+.delete-account-dialog { max-width: min(30rem, calc(100% - 2rem)); color: var(--text); }
+.delete-account-dialog::backdrop { background: rgba(16, 26, 23, .55); }
+.recovery-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.delete-confirmation { background: #a53e35; }
+.sidebar .logout-link { border: 0; background: transparent; }

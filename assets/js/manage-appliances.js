@@ -70,15 +70,15 @@ function applianceCard(appliance) {
     card.className = 'card';
     cardText(card, 'h3', '', appliance.name);
     cardText(card, 'p', 'muted', `${appliance.category} · ${numbers.format(appliance.ratedPowerW)} W × ${numbers.format(appliance.hoursPerDay)} h/day × ${appliance.quantity}`);
-    cardText(card, 'p', 'detail', `${money(appliance.monthlyCostGhs)} per month`);
+    cardText(card, 'p', 'appliance-cost', `${money(appliance.monthlyCostGhs)} per month`);
     cardText(card, 'p', 'muted', `${numbers.format(appliance.dailyKwh)} kWh/day · ${numbers.format(appliance.sharePct)}% of estimated cost`);
 
     const actions = document.createElement('div');
-    actions.className = 'tracker-form appliance-actions';
+    actions.className = 'appliance-actions';
     for (const [label, action] of [['Edit', edit], ['Delete', remove]]) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'subtle';
+        button.className = 'btn btn-secondary';
         button.textContent = label;
         button.setAttribute('aria-label', `${label} ${appliance.name}`);
         button.addEventListener('click', () => action(appliance));

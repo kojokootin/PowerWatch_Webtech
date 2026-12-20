@@ -1,5 +1,7 @@
 SET NAMES utf8mb4;
 
+DROP TABLE IF EXISTS login_attempts;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS household_invites;
 DROP TABLE IF EXISTS household_members;
 DROP TABLE IF EXISTS appliances;

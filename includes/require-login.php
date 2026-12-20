@@ -2,9 +2,10 @@
 
 require_once __DIR__ . '/../api/lib/auth.php';
 
-if (!isset($_SESSION['user_id'])) {
+$currentAccount = currentAccount();
+if ($currentAccount === null) {
     header('Location: login.php');
     exit;
 }
 
-$currentUsername = $_SESSION['username'];
+$currentUsername = $currentAccount['username'];

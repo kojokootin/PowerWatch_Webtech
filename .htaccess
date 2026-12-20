@@ -1,0 +1,6 @@
+DirectoryIndex index.php
+RedirectMatch 404 "(^|/)\.git(/|$)"
+
+<FilesMatch "^(\.env(\..*)?|config\.local\.php|config\.example\.php)$">
+    Require all denied
+</FilesMatch>

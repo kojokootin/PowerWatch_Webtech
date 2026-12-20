@@ -16,6 +16,9 @@ try {
     authenticate($input['email'] ?? null, $input['password'] ?? null);
 } catch (InvalidArgumentException $error) {
     fail($error->getMessage(), 400);
+} catch (LoginThrottleException $error) {
+    header('Retry-After: ' . $error->retryAfter);
+    fail($error->getMessage(), 429);
 } catch (DomainException $error) {
     fail($error->getMessage(), 401);
 } catch (PDOException $error) {

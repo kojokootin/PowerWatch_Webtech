@@ -19,6 +19,10 @@ if ($method === 'POST') {
     } catch (InvalidArgumentException $error) {
         http_response_code(400);
         $errorMessage = $error->getMessage();
+    } catch (LoginThrottleException $error) {
+        header('Retry-After: ' . $error->retryAfter);
+        http_response_code(429);
+        $errorMessage = $error->getMessage();
     } catch (DomainException $error) {
         http_response_code(401);
         $errorMessage = $error->getMessage();
@@ -42,12 +46,14 @@ if ($method === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Welcome back | PowerWatch</title>
+    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="login.css">
 </head>
 <body>
     <div class="auth-page">
         <section class="auth-visual">
             <a class="brand" href="login.php">
+                <img src="assets/images/logo/powerwatch-mark.svg" alt="">
                 <span>PowerWatch <small>BY EWIA</small></span>
             </a>
             <div class="auth-message">
@@ -57,7 +63,13 @@ if ($method === 'POST') {
         </section>
         <section class="auth-form-side" aria-labelledby="loginHeading">
             <div class="auth-form">
+                <div class="auth-form-tools">
+                    <button class="icon-button" id="themeToggle" type="button" aria-label="Dark theme" aria-pressed="false">◐</button>
+                </div>
                 <h2 id="loginHeading">Welcome back</h2>
+                <?php if (($_GET['account'] ?? '') === 'deleted'): ?>
+                    <p role="status">Your account has been deleted.</p>
+                <?php endif; ?>
                 <form action="login.php" method="post">
                     <div class="field">
                         <label for="loginEmail">Email address</label>
@@ -72,11 +84,13 @@ if ($method === 'POST') {
                     <?php endif; ?>
                     <button class="btn" type="submit">Sign in →</button>
                 </form>
+                <p class="auth-switch"><a href="forgot-password.php">Forgot password?</a></p>
                 <div class="auth-switch">
                     New to PowerWatch? <a href="signup.php">Create an account</a>
                 </div>
             </div>
         </section>
     </div>
+    <script type="module" src="assets/js/ewia-theme.js"></script>
 </body>
 </html>
