@@ -48,7 +48,7 @@ function resetEditor() {
 function edit(appliance) {
     if (busy) return;
     clearError();
-    editingId = appliance.applianceId;
+    editingId = appliance.id;
     for (const field of ['name', 'category', 'ratedPowerW', 'hoursPerDay', 'quantity']) {
         form.elements.namedItem(field).value = appliance[field];
     }
@@ -70,8 +70,8 @@ function applianceCard(appliance) {
     card.className = 'card';
     cardText(card, 'h3', '', appliance.name);
     cardText(card, 'p', 'muted', `${appliance.category} · ${numbers.format(appliance.ratedPowerW)} W × ${numbers.format(appliance.hoursPerDay)} h/day × ${appliance.quantity}`);
-    cardText(card, 'p', 'detail', `${money(appliance.monthlyCostGhs)} per month`);
-    cardText(card, 'p', 'muted', `${numbers.format(appliance.dailyKwh)} kWh/day · ${numbers.format(appliance.sharePct)}% of estimated cost`);
+    cardText(card, 'p', 'detail', `${money(appliance.costPerMonthGhs)} per month`);
+    cardText(card, 'p', 'muted', `${numbers.format(appliance.kwhPerDay)} kWh/day · ${numbers.format(appliance.sharePct)}% of estimated cost`);
 
     const actions = document.createElement('div');
     actions.className = 'tracker-form appliance-actions';
@@ -91,9 +91,9 @@ function applianceCard(appliance) {
 async function loadAppliances(message) {
     const data = await appliancesApi('list');
     cards.replaceChildren(...data.appliances.map(applianceCard));
-    total.textContent = `${money(data.totalMonthlyCostGhs)} per month`;
+    total.textContent = `${money(data.totalPerMonthGhs)} per month`;
     total.hidden = false;
-    detail.textContent = `${numbers.format(data.totalDailyKwh)} kWh/day at ${money(data.tariffGhsPerKwh)} per kWh`;
+    detail.textContent = `${numbers.format(data.totalKwhPerDay)} kWh/day at ${money(data.tariffGhsPerKwh)} per kWh`;
     status.textContent = message || (data.appliances.length ? '' : 'No appliances added yet.');
 }
 
@@ -110,9 +110,9 @@ async function remove(appliance) {
     status.textContent = 'Deleting…';
     let deleted = false;
     try {
-        await appliancesApi('delete', { applianceId: appliance.applianceId });
+        await appliancesApi('delete', { id: appliance.id });
         deleted = true;
-        if (editingId === appliance.applianceId) resetEditor();
+        if (editingId === appliance.id) resetEditor();
         await loadAppliances('Appliance deleted.');
     } catch (error) {
         status.textContent = deleted ? 'Appliance deleted. Refresh to update the list.' : error.message;
@@ -127,14 +127,14 @@ form.addEventListener('submit', async (event) => {
     clearError();
     setBusy(true);
     const input = Object.fromEntries(new FormData(form));
-    if (editingId !== null) input.applianceId = editingId;
+    if (editingId !== null) input.id = editingId;
 
     let saved = false;
     try {
         await appliancesApi('save', input);
         saved = true;
         resetEditor();
-        await loadAppliances(input.applianceId ? 'Appliance updated.' : 'Appliance added.');
+        await loadAppliances(input.id ? 'Appliance updated.' : 'Appliance added.');
     } catch (error) {
         editorStatus.classList.add('error');
         editorStatus.textContent = saved ? 'Appliance saved. Refresh to update the list.' : error.message;
