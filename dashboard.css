@@ -71,3 +71,39 @@
 @media (max-width: 390px) {
     .stats-grid, .tracker-figures { grid-template-columns: 1fr; }
 }
+
+.usage-card { --usage-comparison: #a86a11; margin-bottom: 1rem; min-width: 0; }
+[data-theme="dark"] .usage-card { --usage-comparison: #f4bd4f; }
+.usage-controls, .usage-legend, .demo-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+.usage-controls label { display: grid; gap: .25rem; color: var(--muted); }
+.usage-controls select { max-width: min(13rem, 70vw); }
+#usage-chart { display: block; width: 100%; height: 15rem; margin-top: .85rem; }
+.usage-legend { color: var(--muted); font-size: .85rem; }
+.usage-legend span::before {
+    display: inline-block;
+    width: .65em;
+    height: .65em;
+    margin-inline-end: .35em;
+    border-radius: 50%;
+    content: '';
+    background: var(--green);
+}
+.usage-legend span + span::before { background: var(--usage-comparison); }
+.usage-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.usage-table td, .usage-table th { padding: .45rem; border-bottom: 1px solid var(--line); text-align: start; }
+.reader-controls { margin-bottom: 1rem; }
+.reader-list { margin: 0; padding: 0; list-style: none; }
+.reader-list li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.reader-list span { overflow-wrap: anywhere; }
+
+.meter-comparison { --untracked: #b88d41; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+[data-theme="dark"] .meter-comparison { --untracked: #d5a95b; }
+.meter-comparison h4, .meter-comparison p { margin: .25rem 0; }
+.meter-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; align-items: start; margin: .7rem 0; }
+.meter-bars { display: flex; align-items: stretch; gap: .25rem; height: 7rem; border-block: 1px solid var(--line); }
+.meter-bar { flex: 1 1 0; max-width: 3rem; display: flex; flex-direction: column-reverse; }
+.meter-bar span { flex-shrink: 0; background: var(--green); }
+.meter-bar span + span { background: var(--untracked); }
+.meter-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: var(--muted); font-size: .85rem; }
+.meter-legend span::before { display: inline-block; content: ''; width: .7em; height: .7em; margin-inline-end: .35em; background: var(--green); }
+.meter-legend span + span::before { background: var(--untracked); }

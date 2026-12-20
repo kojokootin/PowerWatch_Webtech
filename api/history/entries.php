@@ -57,7 +57,7 @@ try {
 
     // One reading per day, highest wins, for the usage maths.
     $query = $database->prepare(
-        'SELECT reading_date AS day, MAX(kwh) AS value
+        'SELECT reading_date AS day, MAX(kwh) AS value, MIN(kwh) AS firstValue
          FROM readings
          WHERE household_id = ?
          GROUP BY reading_date
@@ -73,8 +73,9 @@ try {
 
     // Usage is shared across the days between readings, exactly as the dashboard does it.
     $usedKwh = 0.0;
+    $sampled = simulatedMeterUsage($database, $householdId)['kwhByDay'];
 
-    foreach (dailyUsage($readings) as $day => $kwh) {
+    foreach (dailyUsage($readings, $sampled) as $day => $kwh) {
         if (str_starts_with($day, $month)) {
             $usedKwh += $kwh;
         }

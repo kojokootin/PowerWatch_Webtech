@@ -40,7 +40,7 @@ function readerApi(string $method, bool $sessionRequired, callable $action): voi
         }
         error_log('PowerWatch reader: ' . $error->getMessage());
         if (in_array($error->errorInfo[0] ?? '', ['42S02', '42S22'], true)) {
-            fail('Import database/smart_reader.sql to enable the smart reader.', 503);
+            fail('Apply the Smart Reader database migrations before using the reader.', 503);
         }
         fail('Could not complete the reader request. Please try again.', 503);
     }
@@ -113,14 +113,16 @@ function storeReaderReport(
     }
 
     $daily = $database->prepare(
-        'SELECT COALESCE(SUM(reader_pulses), 0) FROM readings WHERE household_id = ? AND reading_date = ?'
+        'SELECT COALESCE(SUM(r.reader_pulses), 0) + COALESCE(SUM(s.watt_minutes), 0) / 60
+         FROM readings r LEFT JOIN simulated_meter_samples s ON s.reading_id = r.id
+         WHERE r.household_id = ? AND r.reading_date = ?'
     );
     $daily->execute([$householdId, $day]);
-    if ((int) $daily->fetchColumn() + $pulses > READER_DAILY_PULSE_LIMIT) {
+    if ((float) $daily->fetchColumn() + $pulses > READER_DAILY_PULSE_LIMIT) {
         throw new ReaderRequestError('Reader usage cannot exceed 100 kWh per day.', 422);
     }
 
-    $kwh = round((float) $last['kwh'] + $pulses / READER_PULSES_PER_KWH, 3);
+    $kwh = round((float) $last['kwh'] + $pulses / READER_PULSES_PER_KWH, 6);
     if ($kwh > 99999999.999) {
         throw new ReaderRequestError('The meter total exceeds the supported range.', 422);
     }

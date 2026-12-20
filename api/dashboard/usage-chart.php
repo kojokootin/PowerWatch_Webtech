@@ -49,7 +49,7 @@ try {
     $tariff = (float) $settings['tariff_per_kwh'];
 
     $query = $database->prepare(
-        'SELECT reading_date AS day, MAX(kwh) AS value
+        'SELECT reading_date AS day, MAX(kwh) AS value, MIN(kwh) AS firstValue
          FROM readings
          WHERE household_id = ?
          GROUP BY reading_date
@@ -57,12 +57,13 @@ try {
     );
     $query->execute([$householdId]);
     $readings = $query->fetchAll();
+    $sampled = simulatedMeterUsage($database, $householdId)['kwhByDay'];
 } catch (PDOException $error) {
     error_log('PowerWatch usage chart: ' . $error->getMessage());
     fail('Could not load your usage chart.', 500);
 }
 
-$usage = dailyUsage($readings);
+$usage = dailyUsage($readings, $sampled);
 
 // End the window at the latest reading, so a gap since the last reading does
 // not push every bar off the chart.

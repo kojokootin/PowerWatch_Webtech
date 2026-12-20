@@ -4,9 +4,16 @@
  * Estimate kWh per day from cumulative meter readings, oldest first.
  * Each reading has a day (YYYY-MM-DD) and a value (kWh), with one reading per day.
  */
-function dailyUsage(array $readings): array
+function dailyUsage(array $readings, array $sampled = []): array
 {
-    $usage = [];
+    $usage = $sampled;
+    $first = $readings[0] ?? null;
+    if ($first !== null && isset($first['firstValue'])) {
+        $withinDay = (float) $first['value'] - (float) $first['firstValue'];
+        if ($withinDay > 0) {
+            $usage[$first['day']] = max($withinDay, $usage[$first['day']] ?? 0);
+        }
+    }
 
     for ($index = 1, $count = count($readings); $index < $count; $index++) {
         $previous = $readings[$index - 1];
@@ -20,20 +27,29 @@ function dailyUsage(array $readings): array
         }
 
         $usedKwh = (float) $current['value'] - (float) $previous['value'];
-        $perDay = $usedKwh / $days;
-
+        $covered = [];
         for ($day = $firstDay->modify('+1 day'); $day <= $lastDay; $day = $day->modify('+1 day')) {
-            $usage[$day->format('Y-m-d')] = $perDay;
+            $covered[] = $day->format('Y-m-d');
+        }
+
+        // Reader kWh are already included in the cumulative difference. Keep them on
+        // their recorded days and spread only the remaining usage over the gap.
+        $measured = array_sum(array_intersect_key($sampled, array_flip($covered)));
+        $perDay = max(0, $usedKwh - $measured) / $days;
+        foreach ($covered as $day) {
+            $usage[$day] = ($sampled[$day] ?? 0) + $perDay;
         }
     }
 
+    ksort($usage);
     return $usage;
 }
 
 /** Calculate dashboard figures from settings, grouped meter readings, and top-ups. */
-function figures(array $settings, array $readings, array $topUps): array
-{
-    $dailyKwh = dailyUsage($readings);
+function figures(
+    array $settings, array $readings, array $topUps, array $sampled = [], ?float $readerDailyRate = null
+): array {
+    $dailyKwh = dailyUsage($readings, $sampled);
     $latest = $readings === [] ? null : $readings[array_key_last($readings)];
     $openingAt = $settings['opening_credit_at'] ?? null;
     $openingDay = $openingAt ? substr($openingAt, 0, 10) : null;
@@ -59,7 +75,11 @@ function figures(array $settings, array $readings, array $topUps): array
     $dailySpending = null;
     $daysBasedOn = 'your sign-up estimate';
 
-    if ($dailyKwh !== []) {
+    if ($readerDailyRate !== null) {
+        $dailyConsumption = $readerDailyRate;
+        $dailySpending = $dailyConsumption * $tariff;
+        $daysBasedOn = 'recent simulated household meter usage extrapolated to 24 hours';
+    } elseif ($dailyKwh !== []) {
         $lastSevenDays = $daysSoFar < 7;
         $dailyConsumption = $lastSevenDays ? $weekKwh / 7 : $monthKwh / $daysSoFar;
         $dailySpending = $dailyConsumption * $tariff;
@@ -81,7 +101,9 @@ function figures(array $settings, array $readings, array $topUps): array
             if ($reading['day'] > $openingDay) {
                 break;
             }
-            $openingKwh = (float) $reading['value'];
+            $openingKwh = (float) ($reading['day'] === $openingDay
+                ? ($reading['firstValue'] ?? $reading['value'])
+                : $reading['value']);
         }
 
         foreach ($topUps as $topUp) {
@@ -106,11 +128,15 @@ function figures(array $settings, array $readings, array $topUps): array
     }
 
     $monthCost = $monthKwh * $tariff;
+    $chartStart = $asOf->modify('-62 days')->format('Y-m-d');
 
     return [
+        'usageAsOf' => $asOf->format('Y-m-d'),
+        'dailyUsage' => array_map(static fn($value) => round($value, 6),
+            array_filter($dailyKwh, static fn($day) => $day >= $chartStart, ARRAY_FILTER_USE_KEY)),
         'periodLabel' => $asOf->format('F Y'),
         'lastUpdated' => $latest['day'] ?? null,
-        'totalConsumptionKwh' => round($monthKwh, 2),
+        'totalConsumptionKwh' => round($monthKwh, 4),
         'monthCostGhs' => round($monthCost, 2),
         'dailyConsumptionKwh' => $dailyConsumption === null ? null : round($dailyConsumption, 2),
         'dailySpendingGhs' => $dailySpending === null ? null : round($dailySpending, 2),
@@ -123,4 +149,26 @@ function figures(array $settings, array $readings, array $topUps): array
         'tariffGhsPerKwh' => $tariff,
         'lastReadingKwh' => $latestKwh,
     ];
+}
+/** The same simulated meter intervals drive Overview, history, and the usage API. */
+function simulatedMeterUsage(PDO $database, int $householdId): array
+{
+    $query = $database->prepare(
+        'SELECT r.reading_date AS day, SUM(s.watt_minutes) AS watt_minutes,
+                SUM(CASE WHEN r.reading_at >= UTC_TIMESTAMP() - INTERVAL 1 DAY THEN s.watt_minutes ELSE 0 END) AS recent_energy,
+                SUM(CASE WHEN r.reading_at >= UTC_TIMESTAMP() - INTERVAL 1 DAY THEN s.simulated_seconds ELSE 0 END) AS recent_seconds
+         FROM simulated_meter_samples s JOIN readings r ON r.id = s.reading_id
+         WHERE r.household_id = ? GROUP BY r.reading_date'
+    );
+    $query->execute([$householdId]);
+    $sampled = [];
+    $recentEnergy = 0.0;
+    $recentSeconds = 0;
+    foreach ($query->fetchAll() as $row) {
+        $sampled[$row['day']] = (float) $row['watt_minutes'] / 60000;
+        $recentEnergy += (float) $row['recent_energy'];
+        $recentSeconds += (int) $row['recent_seconds'];
+    }
+    $dailyRate = $recentSeconds > 0 ? ($recentEnergy / 60000) * (86400 / $recentSeconds) : null;
+    return ['kwhByDay' => $sampled, 'dailyRate' => $dailyRate];
 }

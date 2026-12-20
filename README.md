@@ -7,7 +7,7 @@ PowerWatch tracks prepaid electricity usage, estimated credit, and monthly spend
 1. Start Apache and MySQL, and put this folder under XAMPP's `htdocs`.
 2. For a fresh setup, create the `powerwatch` database in phpMyAdmin and import `database/PowerWatch__final_database.sql`. This SQL script drops and recreates the tables. Skip the import for an existing PowerWatch database.
 3. For a local demo, import `database/seed.sql` after the schema. Use seed data only in a disposable database.
-4. Import `database/appliances.sql`, `database/smart_reader.sql`, `database/households.sql`, `database/password_resets.sql`, `database/login_attempts.sql`, `database/live_demo.sql`, and `database/account_preferences_alerts.sql` in that order. For sample appliances, import `database/seed_appliances.sql` after the household migration into the disposable demo database. For the Smart Reader demo, also import `database/smart_reader_demo.sql` into your disposable database.
+4. Import `database/appliances.sql`, `database/smart_reader.sql`, `database/households.sql`, `database/password_resets.sql`, `database/login_attempts.sql`, `database/account_preferences_alerts.sql`, and `database/simulated_meter.sql` in that order. For sample appliances, also import `database/seed_appliances.sql` into the disposable demo database.
 5. Open the app's folder URL, such as `http://localhost/WebTechFinalProject/PowerWatch_Webtech/`. The folder route directs you to the dashboard if signed in or to the login page otherwise. Append `api/health.php` to check the database connection.
 
 Use PHP 8.0 or later with `pdo_mysql` and `mbstring`. The app defaults to `localhost`, database `powerwatch`, user `root`, and an empty password for local XAMPP. For a hosted instance, configure `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, and `POWERWATCH_DB_PASSWORD` in the PHP process environment. A DSN has the form `mysql:host=localhost;dbname=your_database;charset=utf8mb4`. Keep SQL and test tools out of the web root when deploying. The repository includes Apache access rules for both directories.
@@ -28,9 +28,11 @@ The dashboard uses the month of the latest meter reading. A tariff change recalc
 
 ## Run the live simulation
 
-Import `database/live_demo.sql` into the existing PowerWatch database once. Then sign in and choose **Start simulation** in the dashboard's Live demo card. The app reads one row from the saved dummy dataset in `database/live_demo_samples.csv` about every two seconds. Each row represents one simulated minute and contains power in watts for three appliances and other household loads. Playback loops after 120 rows and the cumulative kWh keeps increasing.
+Apply `database/simulated_meter.sql` before updating an existing installation. Sign in to a demo household and select **Overview → Live demo → Start simulation**. The simulator records one minute of power per step and saves the resulting household meter reading. It uses all configured appliances and a background load from `database/live_demo_samples.csv`. An empty household uses the CSV's three appliance profiles and background load.
 
-MariaDB saves one simulation state per account and resumes it after a pause or page reload. The starting total comes from the account's latest recorded meter reading. The simulated state is kept in its own table, so pausing or running the demo has no effect on recorded meter readings, credit, or budget.
+The household meter drives usage, estimated credit, and the time until the next top-up. The demo's forecast extrapolates power from the recorded simulated duration. Use a demo household so the simulated consumption is kept with its own meter history.
+
+The **Meter power and reader coverage** graph breaks the latest intervals into power measured by appliance readers and usage without a reader. The **Energy consumption** graph compares the last seven days or the current month against the previous period. Select **Household meter** or a device with recorded reader data. Days without records remain blank.
 
 ## Save a meter ID
 
@@ -44,15 +46,11 @@ On a fresh installation, import `database/appliances.sql`. If you already import
 
 Open **Appliances** from the dashboard to add, edit, or delete entries. Daily energy is wattage × hours per day × quantity ÷ 1,000. Monthly cost uses 30 days at your saved tariff. Each appliance's share compares its estimated monthly cost with the total for the appliances you entered.
 
-## Simulate a smart reader
+## Add appliance readers
 
-On a local demo database, import `database/smart_reader.sql` once, then import `database/smart_reader_demo.sql` to provision two unpaired classroom devices. Open **Smart reader**, pair `PW-4K7Q2M`, and simulate one hour. Four readings go into the account's meter records and increase its cumulative total by 1 kWh. Unpairing leaves the readings in the account. The presentation dashboard's **Live demo** continues to use its separate CSV playback.
+Add appliances on the **Appliances** page. A household manager can then use **Smart reader → Add reader** beside any appliance. Each reader records only its appliance's usage. Adding or removing a reader changes the available device breakdown and leaves the same loads in the household meter total. Removing a reader preserves its previous readings in the graph.
 
-The simulator records each batch at arrival time. Each of its reports represents a 15-minute pulse block. Dashboard and credit calculations use the saved cumulative meter totals. A reader online status lasts 30 minutes from receipt, and the reader page and dashboard show a warning after an hour without a report.
-
-A device sends JSON to `POST api/reader/report.php` every 15 minutes. Provide `device_code`, `key`, `pulses` since the last report, `battery_pct` from 0 to 100, `signal` as `good`, `fair`, or `poor`, and `sent_at` as an ISO 8601 UTC timestamp ending in `Z`. One thousand pulses add 1 kWh. A repeated timestamp and pulse count for the same device does not add usage again. A paired account can receive up to 100 kWh of reader usage per calendar day.
-
-The local demo keys are `PowerWatch-Demo-Reader-One` for `PW-4K7Q2M` and `PowerWatch-Demo-Reader-Two` for `PW-8P3R5N`. Skip the demo seed on a hosted instance and use separately provisioned keys.
+Run **Start simulation** or **Simulate one hour** from Smart reader to collect readings. The Overview and Smart reader pages run the same simulation and share results across a household.
 
 ## Share a household
 
@@ -77,9 +75,9 @@ Use a school-provided Apache/PHP and MariaDB account with HTTPS. Choose a separa
 
 1. Copy the PHP, CSS, JavaScript, and image files into the application’s public directory. Keep the Git checkout, reset outbox, SQL, and test tools outside the document root. Keep `config.example.php` with the application and enable its Apache access rules. Copy `database/live_demo_samples.csv` to a private directory and configure its absolute path for playback.
 2. In the PHP process, set `POWERWATCH_ENV=production` and the `POWERWATCH_DB_DSN`, `POWERWATCH_DB_USER`, `POWERWATCH_DB_PASSWORD`, `POWERWATCH_APP_URL`, `POWERWATCH_RESET_MAIL_FROM`, and `POWERWATCH_DEMO_SAMPLES_FILE` settings. You can instead copy `config.example.php` to a private path and point `POWERWATCH_CONFIG_FILE` at it. Environment variables override that file. Use a database user restricted to this database. Use a separate migration account if the host supports it.
-3. On an empty database, apply the SQL files in the fresh-install order above, excluding the known classroom user and reader seeds. To rehearse with seeded accounts, use an access-controlled staging database with independent passwords and reader keys. For an existing installation, back it up and apply only its outstanding migrations. Group 18 adds `database/login_attempts.sql`. The team backend integration adds `database/account_preferences_alerts.sql` for existing installations.
+3. On an empty database, apply the SQL files in the fresh-install order above, excluding the known classroom user and reader seeds. To rehearse with seeded accounts, use an access-controlled staging database with independent passwords and reader keys. For an existing installation, back it up and apply only its outstanding migrations. Group 18 adds `database/login_attempts.sql`. The team backend integration adds `database/account_preferences_alerts.sql` for existing installations. Then apply `database/simulated_meter.sql` for the meter-driven graph update.
 4. Configure an HTTP-to-HTTPS redirect and disable PHP error display on the host. If HTTPS terminates upstream, have the host map the trusted TLS state to PHP's `HTTPS` server variable. Run `php tools/check-release.php --production` with the same settings as the web process. Then open the HTTPS app URL, check `api/health.php`, and verify the session cookie has `Secure`, `HttpOnly`, and `SameSite=Lax`.
-5. Rehearse on a phone with two disposable accounts. Run sign-up, a reading and top-up, appliance add/edit/delete, reader pairing and four simulated readings, household invite and join, password reset, and sign-out. Repeat on fresh staging data. The tracker’s separate History, usage-chart, and low-credit alert steps require Groups 11 and 13.
+5. Rehearse on a phone with two disposable accounts. Run sign-up, a reading and top-up, appliance add/edit/delete, appliance reader assignment and simulated meter readings, household invite and join, password reset, and sign-out. Repeat on fresh staging data. History, profile, settings, and alert APIs are available for frontend integration.
 
 ### Security check results
 

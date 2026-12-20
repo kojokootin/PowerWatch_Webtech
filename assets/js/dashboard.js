@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { showUsageChart } from './usage-chart.js';
 
 const dashboardStatus = document.getElementById('loading');
 const dashboardError = document.getElementById('dashboard-error');
@@ -11,7 +12,8 @@ const moneyFormat = new Intl.NumberFormat('en-GH', {
 });
 
 const money = (value) => `GH₵${moneyFormat.format(value)}`;
-const energy = (value) => `${numberFormat.format(value)} kWh`;
+const energyFormat = new Intl.NumberFormat('en-GH', { maximumFractionDigits: 4 });
+const energy = (value) => `${energyFormat.format(value)} kWh`;
 
 function showValue(id, value) {
     const element = document.getElementById(id);
@@ -45,9 +47,15 @@ function showDashboard(data) {
     document.getElementById('figures').hidden = false;
 }
 
+let requestVersion = 0;
+let lastLoad = 0;
+
 async function loadDashboard() {
+    const version = ++requestVersion;
+    lastLoad = Date.now();
     try {
         const { response, result } = await request('api/dashboard/summary.php');
+        if (version !== requestVersion) return;
         if (response.status === 401) {
             window.location.replace('login.php');
             return;
@@ -56,7 +64,10 @@ async function loadDashboard() {
             throw new Error(result.error || 'Could not load your energy figures.');
         }
         showDashboard(result.data);
+        showUsageChart(result.data);
+        dashboardError.hidden = true;
     } catch (error) {
+        if (version !== requestVersion) return;
         dashboardError.textContent = error.message || 'Could not load your energy figures. Refresh to try again.';
         dashboardError.hidden = false;
     } finally {
@@ -64,4 +75,8 @@ async function loadDashboard() {
     }
 }
 
+document.addEventListener('powerwatch:meter-update', loadDashboard);
+window.setInterval(() => {
+    if (!document.hidden && Date.now() - lastLoad >= 10000) loadDashboard();
+}, 10000);
 loadDashboard();

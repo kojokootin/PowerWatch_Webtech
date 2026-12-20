@@ -39,7 +39,8 @@ try {
             'SELECT m.household_id FROM household_members m LEFT JOIN household_invites i ON i.household_id = m.household_id LIMIT 0',
         'Password reset tokens' => 'SELECT token_hash FROM password_resets LIMIT 0',
         'Sign-in rate limit' => 'SELECT blocked_until FROM login_attempts LIMIT 0',
-        'Playback state' => 'SELECT watt_minutes FROM demo_meter_state LIMIT 0'
+        'Simulated meter history' => 'SELECT watt_minutes, appliance_readings FROM simulated_meter_samples LIMIT 0',
+        'Appliance reader assignments' => 'SELECT appliance_id FROM appliance_readers LIMIT 0'
     ];
     foreach ($probes as $label => $sql) {
         try {

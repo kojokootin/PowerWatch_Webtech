@@ -70,32 +70,42 @@ $activePage = 'dashboard';
                     <div class="demo-header">
                         <div>
                             <h3 id="reader-dashboard-title">Smart reader</h3>
-                            <p class="muted" id="readerStatus" role="status">Loading reader status…</p>
+                            <p class="muted">View power readings for individual appliances.</p>
                         </div>
                         <a class="btn btn-secondary" href="reader.php">Manage reader</a>
                     </div>
                 </section>
             </div>
-            <section class="card live-demo" aria-labelledby="demo-title">
+            <?php include __DIR__ . '/includes/appliance-reader-live.php'; ?>
+            <section class="card usage-card" aria-labelledby="usage-title">
                 <div class="demo-header">
                     <div>
-                        <h3 id="demo-title">Live demo</h3>
-                        <p class="muted">Playback of sample readings for a household meter and its appliances.</p>
+                        <h3 id="usage-title">Energy consumption</h3>
+                        <p class="muted">Daily electricity use in kWh</p>
                     </div>
-                    <button class="btn" type="button" id="demo-toggle">Start simulation</button>
+                    <div class="usage-controls">
+                        <label for="usage-source">Show
+                            <select id="usage-source"><option value="">Household total</option></select>
+                        </label>
+                        <label for="usage-period">Period
+                            <select id="usage-period">
+                                <option value="week">Last 7 days</option>
+                                <option value="month">This month</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
-                <p id="demo-status" class="muted" role="status"></p>
-                <div id="demo-readings" class="demo-readings" hidden>
-                    <dl class="demo-values">
-                        <div><dt>Household power now</dt><dd id="demo-watts"></dd></div>
-                        <div><dt>Simulated meter total</dt><dd id="demo-meter"></dd></div>
-                        <div><dt>Simulation usage</dt><dd id="demo-used"></dd></div>
-                    </dl>
-                    <div>
-                        <h3>Appliance power</h3>
-                        <dl id="demo-appliances" class="demo-appliances"></dl>
-                        <p id="demo-time" class="muted"></p>
-                    </div>
+                <p id="usage-empty" class="muted" role="status">Loading usage…</p>
+                <div id="usage-plot" hidden>
+                    <canvas id="usage-chart" role="img" aria-label="Daily electricity usage. Values are listed below."></canvas>
+                    <p class="usage-legend"><span id="usage-current"></span><span id="usage-previous"></span></p>
+                    <details>
+                        <summary>View usage values</summary>
+                        <table class="usage-table">
+                            <thead><tr><th scope="col">Date</th><th scope="col">Usage (kWh)</th><th scope="col" id="usage-comparison"></th></tr></thead>
+                            <tbody id="usage-values"></tbody>
+                        </table>
+                    </details>
                 </div>
             </section>
             <section class="card dashboard-appliances" aria-labelledby="appliances-title">
@@ -138,7 +148,6 @@ $activePage = 'dashboard';
     </div>
     <script type="module" src="assets/js/ewia-shell.js"></script>
     <script type="module" src="assets/js/dashboard.js"></script>
-    <script type="module" src="assets/js/reader-status.js"></script>
     <script type="module" src="assets/js/live-demo.js"></script>
     <script type="module" src="assets/js/appliances.js"></script>
 </body>
