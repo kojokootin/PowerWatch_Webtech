@@ -67,3 +67,12 @@ function applianceInteger($input, string $field, int $min, int $max, string $lab
 
     return (int) $number;
 }
+
+function applianceCostEstimate(float $dailyKwh, float $tariff): array
+{
+    return [
+        'kwhPerDay' => round($dailyKwh, 2),
+        'costPerDayGhs' => round($dailyKwh * $tariff, 2),
+        'costPerMonthGhs' => round($dailyKwh * 30 * $tariff, 2),
+    ];
+}

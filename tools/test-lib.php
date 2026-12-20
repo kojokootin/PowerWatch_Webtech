@@ -34,6 +34,11 @@ register_shutdown_function(static function (): void {
     }
 });
 
+function pdo(): PDO
+{
+    return db();
+}
+
 function reseed(bool $withTestPasswords = true): void
 {
     $database = db();
@@ -46,7 +51,8 @@ function reseed(bool $withTestPasswords = true): void
     foreach ([
         'database/PowerWatch__final_database.sql', 'database/seed.sql',
         'database/appliances.sql', 'database/smart_reader.sql', 'database/households.sql',
-        'database/password_resets.sql', 'database/login_attempts.sql'
+        'database/password_resets.sql', 'database/login_attempts.sql',
+        'database/account_preferences_alerts.sql', 'database/seed_appliances.sql'
     ] as $file) {
         $database->exec(file_get_contents("$root/$file"));
     }
