@@ -24,6 +24,9 @@ $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                 <a href="appliances.php">Appliances</a>
                 <a href="reader.php">Smart reader</a>
                 <a href="household.php">Household</a>
+                <a href="history.php">History</a>
+                <a href="profile.php">Profile</a>
+                <a href="settings.php">Settings</a>
                 <span><?= $username ?></span>
                 <button class="logout" id="sign-out" type="button">Sign out</button>
             </div>
