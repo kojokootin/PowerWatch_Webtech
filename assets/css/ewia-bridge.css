@@ -4,9 +4,9 @@
  * Classes the dashboard, tracker, history, profile and settings pages use
  * that the EWIA stylesheet does not define.
  *
- * These were written for dashboard.css, which styled them with hard-coded
- * colours and no dark theme. They are restated here in the EWIA tokens so
- * every page answers to the same palette and to the theme toggle.
+ * They came from the old top-bar stylesheet, which used hard-coded colours
+ * and had no dark theme. They are restated here in the EWIA tokens so every
+ * page answers to the same palette and to the theme toggle.
  *
  * Load after assets/css/style.css.
  */
@@ -14,7 +14,7 @@
 /*
  * The EWIA stylesheet has no [hidden] rule. Several classes below set a
  * display, which beats the browser default for the hidden attribute, so
- * panels meant to stay closed would show. dashboard.css used to guard this.
+ * panels meant to stay closed would show. The old stylesheet guarded this.
  */
 [hidden] { display: none !important; }
 

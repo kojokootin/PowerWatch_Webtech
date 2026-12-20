@@ -74,7 +74,9 @@ database clean.
 | `includes/ewia-header.php` | EWIA page header bar (title, theme toggle, user chip) |
 | `assets/css/ewia-bridge.css` | Dashboard-only classes restated in the EWIA palette |
 | `assets/js/api.js` | The `api()` helper every page uses |
-| `login.php`, `signup.php`, `dashboard.php`, `tracker.php` | The four pages |
+| `assets/js/ewia-shell.js` | Theme, mobile menu and sign-out, on every signed-in page |
+| `dashboard.php`, `tracker.php`, `history.php`, `appliances.php`, `reader.php`, `household.php`, `profile.php`, `settings.php` | The signed-in pages |
+| `login.php`, `signup.php`, `index.php` | Signed out: the two forms and the redirect |
 | `tools/` | Test scripts (below) |
 | `database/` | Schema and sample data |
 
