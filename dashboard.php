@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/require-login.php';
 
 $today = (new DateTimeImmutable('today', new DateTimeZone('Africa/Accra')))->format('Y-m-d');
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$pageTitle = 'Energy overview';
 $activePage = 'dashboard';
 ?>
 <!DOCTYPE html>
@@ -14,16 +15,19 @@ $activePage = 'dashboard';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dashboard | PowerWatch</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/ewia-bridge.css">
 </head>
 
 <body>
-    <?php include __DIR__ . '/includes/topnav.php'; ?>
-    <main class="wrap" aria-labelledby="dashboard-title">
+    <div class="app-shell">
+        <?php include __DIR__ . '/includes/ewia-sidebar.php'; ?>
+        <main class="main">
+            <?php include __DIR__ . '/includes/ewia-header.php'; ?>
+            <p id="ewiaShellStatus" class="form-status" role="status"></p>
         <div class="overview">
             <div>
                 <p id="period" class="period" hidden></p>
-                <h1 id="dashboard-title">Energy overview</h1>
             </div>
             <p id="last-reading" class="muted" hidden></p>
         </div>
@@ -155,25 +159,12 @@ $activePage = 'dashboard';
             </div>
         </section>
     </main>
+    </div>
     <script type="module" src="assets/js/reader-status.js"></script>
     <script type="module" src="assets/js/live-demo.js"></script>
     <script type="module" src="assets/js/appliances.js"></script>
     <script type="module">
         import { request } from './assets/js/api.js';
-
-        const signOut = document.getElementById('sign-out');
-        signOut.addEventListener('click', async () => {
-            signOut.disabled = true;
-            try {
-                const { response, result } = await request('api/auth/logout.php', {});
-                if (!response.ok || result.ok !== true) throw new Error();
-                window.location.replace('login.php');
-            } catch {
-                dashboardError.textContent = 'Could not sign out. Please try again.';
-                dashboardError.hidden = false;
-                signOut.disabled = false;
-            }
-        });
 
         const dashboardStatus = document.getElementById('loading');
         const dashboardError = document.getElementById('dashboard-error');
@@ -326,6 +317,7 @@ $activePage = 'dashboard';
 
         loadDashboard();
     </script>
+    <script type="module" src="assets/js/ewia-shell.js"></script>
 </body>
 
 </html>

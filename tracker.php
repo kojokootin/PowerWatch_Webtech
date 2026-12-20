@@ -3,6 +3,8 @@
 header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
+$username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$pageTitle = 'Record';
 $activePage = 'tracker';
 ?>
 <!DOCTYPE html>
@@ -11,16 +13,19 @@ $activePage = 'tracker';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Record | PowerWatch</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/ewia-bridge.css">
     <link rel="stylesheet" href="tracker.css">
 </head>
 <body>
-    <?php include __DIR__ . '/includes/topnav.php'; ?>
-    <main class="wrap" aria-labelledby="tracker-title">
+    <div class="app-shell">
+        <?php include __DIR__ . '/includes/ewia-sidebar.php'; ?>
+        <main class="main">
+            <?php include __DIR__ . '/includes/ewia-header.php'; ?>
+            <p id="ewiaShellStatus" class="form-status" role="status"></p>
         <div class="overview">
             <div>
                 <p class="period">Keep your figures accurate</p>
-                <h1 id="tracker-title">Record</h1>
             </div>
         </div>
 
@@ -91,6 +96,7 @@ $activePage = 'tracker';
             </section>
         </div>
     </main>
+    </div>
 
     <script type="module">
         import { api, formValues, withNumbers, showFieldError, clearFieldErrors, cedi, kwh, today, showToast } from "./assets/js/api.js";
@@ -165,6 +171,6 @@ $activePage = 'tracker';
             showToast('Saved. Tariff is now ' + cedi(data.tariffGhsPerKwh) + ' per kWh.');
         });
     </script>
-    <script type="module" src="assets/js/signout.js"></script>
+    <script type="module" src="assets/js/ewia-shell.js"></script>
 </body>
 </html>

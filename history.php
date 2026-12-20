@@ -11,6 +11,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$pageTitle = 'History';
 $activePage = 'history';
 ?>
 <!DOCTYPE html>
@@ -19,17 +20,20 @@ $activePage = 'history';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>History | PowerWatch</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/ewia-bridge.css">
     <link rel="stylesheet" href="account.css">
 </head>
 <body>
-    <?php include __DIR__ . '/includes/topnav.php'; ?>
-
-    <main class="wrap">
+    <div class="app-shell">
+        <?php include __DIR__ . '/includes/ewia-sidebar.php'; ?>
+        <main class="main">
+            <?php include __DIR__ . '/includes/ewia-header.php'; ?>
+            <p id="ewiaShellStatus" class="form-status" role="status"></p>
         <div class="overview">
             <div>
                 <p class="period" id="history-month-label">History</p>
-                <h1>Your entries</h1>
+                <h2>Your entries</h2>
             </div>
             <form class="month-picker" id="history-filter">
                 <label for="history-month">Month</label>
@@ -88,7 +92,8 @@ $activePage = 'history';
 
         <noscript><p>Enable JavaScript to view your history.</p></noscript>
     </main>
+    </div>
     <script type="module" src="assets/js/history.js"></script>
-    <script type="module" src="assets/js/signout.js"></script>
+    <script type="module" src="assets/js/ewia-shell.js"></script>
 </body>
 </html>

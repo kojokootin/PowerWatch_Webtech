@@ -1,0 +1,252 @@
+/* @author vincent.chanayire */
+
+/*
+ * Classes the dashboard, tracker, history, profile and settings pages use
+ * that the EWIA stylesheet does not define.
+ *
+ * These were written for dashboard.css, which styled them with hard-coded
+ * colours and no dark theme. They are restated here in the EWIA tokens so
+ * every page answers to the same palette and to the theme toggle.
+ *
+ * Load after assets/css/style.css.
+ */
+
+/*
+ * The EWIA stylesheet has no [hidden] rule. Several classes below set a
+ * display, which beats the browser default for the hidden attribute, so
+ * panels meant to stay closed would show. dashboard.css used to guard this.
+ */
+[hidden] { display: none !important; }
+
+/* ----------------------------------------------------------- page heading */
+
+.overview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: .75rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.overview h2 {
+    margin: 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+
+.period {
+    margin: 0 0 .35rem;
+    color: var(--green);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------ stat figures */
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.figures .card h2,
+.figures .card h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.value {
+    margin: .4rem 0 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.035em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.detail { margin: .35rem 0 0; font-weight: 600; }
+.muted { margin: .35rem 0 0; color: var(--muted); line-height: 1.45; }
+
+.credit { background: var(--green-soft); }
+.credit .value { color: var(--green); }
+
+progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    margin-top: .6rem;
+    accent-color: var(--green);
+}
+
+/* ------------------------------------------------------------- the forms */
+
+.tracker { margin-top: 1.75rem; }
+
+.tracker h2 {
+    margin: 0 0 .85rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.tracker-forms,
+.panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 14px;
+    align-items: start;
+}
+
+.tracker-form { display: grid; gap: .3rem; }
+
+.tracker-form h3 {
+    margin: 0 0 .35rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Match the EWIA .field look without needing the markup to change. */
+.tracker-form label {
+    margin-top: .45rem;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.tracker-form input,
+.tracker-form select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.tracker-form input:focus,
+.tracker-form select:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+    border-color: var(--green);
+}
+
+.tracker-form button {
+    justify-self: start;
+    margin-top: .7rem;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+}
+
+.tracker-form button:hover { filter: brightness(1.05); }
+.tracker-form button:disabled { opacity: .65; cursor: wait; }
+.tracker-form [aria-invalid="true"] { border-color: var(--red); }
+
+.form-status { margin: .5rem 0 0; line-height: 1.4; }
+.form-status:empty { display: none; }
+.form-status.error { color: var(--red); }
+
+#dashboard-error:not(:empty) {
+    margin: 0 0 1rem;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--red);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------- the live demo */
+
+.live-demo { margin-top: 14px; }
+
+.demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+
+.demo-header h2,
+.demo-header h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+.demo-header button {
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+}
+
+.demo-readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+}
+
+.demo-readings h3 { margin: 0 0 .35rem; font-size: 13px; color: var(--muted); }
+.demo-values, .demo-appliances { margin: 0; }
+
+.demo-values div,
+.demo-appliances div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    padding-block: .3rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.demo-values dd,
+.demo-appliances dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------- oddments */
+
+.appliance-list {
+    margin-block: .75rem 0;
+    padding-inline-start: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.appliance-list:empty { display: none; }
+.appliance-list li + li { margin-top: .45rem; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 560px) {
+    .figures { grid-template-columns: 1fr; }
+}

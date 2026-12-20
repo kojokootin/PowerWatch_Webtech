@@ -70,7 +70,9 @@ database clean.
 | `api/lib/alerts.php` | `checkAlerts()` — the alert rules (task 13.1) |
 | `api/auth/`, `api/tracker/`, `api/dashboard/`, `api/history/`, `api/user/`, `api/settings/`, `api/alerts/`, `api/appliances/` | The endpoints |
 | `includes/require-login.php` | Sends signed-out visitors to `login.php` |
-| `includes/topnav.php` | Shared top bar and page nav, included by all signed-in pages |
+| `includes/ewia-sidebar.php` | EWIA sidebar nav, included by every signed-in page |
+| `includes/ewia-header.php` | EWIA page header bar (title, theme toggle, user chip) |
+| `assets/css/ewia-bridge.css` | Dashboard-only classes restated in the EWIA palette |
 | `assets/js/api.js` | The `api()` helper every page uses |
 | `login.php`, `signup.php`, `dashboard.php`, `tracker.php` | The four pages |
 | `tools/` | Test scripts (below) |

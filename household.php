@@ -13,12 +13,14 @@ $activePage = 'household';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Household | PowerWatch</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="household.css">
 </head>
 <body>
-    <?php include __DIR__ . '/includes/topnav.php'; ?>
-    <main class="wrap">
+    <div class="app-shell">
+        <?php include __DIR__ . '/includes/ewia-sidebar.php'; ?>
+        <main class="main">
+            <?php include __DIR__ . '/includes/ewia-header.php'; ?>
             <p id="ewiaShellStatus" class="household-message" role="status"></p>
             <div class="page-intro">
                 <div><h2 id="householdName">Your household</h2><p id="myRole" hidden></p></div>
@@ -48,8 +50,9 @@ $activePage = 'household';
                 </form>
             </div>
             <noscript><p>Enable JavaScript to use household sharing.</p></noscript>
-    </main>
-    <script type="module" src="assets/js/signout.js"></script>
+        </main>
+    </div>
+    <script type="module" src="assets/js/ewia-shell.js"></script>
     <script type="module" src="assets/js/household.js"></script>
 </body>
 </html>

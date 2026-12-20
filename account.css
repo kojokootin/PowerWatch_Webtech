@@ -1,6 +1,6 @@
 /*
  * Styling for history.php, profile.php and settings.php.
- * Loads after dashboard.css and only adds what those three pages need:
+ * Loads after assets/css/style.css and the EWIA bridge, and only adds what
  * a two-column form layout, a data table, and the month picker.
  */
 
@@ -112,9 +112,30 @@
  */
 .form-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .form-actions button { margin-top: .55rem; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; }
+
+/* These sit in a table row, so they get their own look rather than
+   inheriting the tracker form buttons. */
+.row-actions button {
+    padding: 5px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.row-actions button:hover {
+    border-color: var(--green);
+    background: var(--green-soft);
+}
+
 .form-actions .subtle,
 .row-actions .subtle {
-    background: white;
-    color: #17644f;
-    border-color: #a7cabc;
+    background: var(--surface);
+    color: var(--green);
+    border-color: var(--line);
 }

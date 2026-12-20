@@ -1,10 +1,16 @@
 <?php
 $workspacePages = [
     'dashboard' => ['Overview', '⌂', 'dashboard.php'],
+    'tracker' => ['Record', '◷', 'tracker.php'],
+    'history' => ['History', '◴', 'history.php'],
     'appliances' => ['Appliances', '▦', 'appliances.php'],
-    'tracker' => ['Electricity tracker', '◷', 'dashboard.php#tracker'],
     'reader' => ['Smart reader', '◉', 'reader.php'],
     'household' => ['Household', '⌂', 'household.php']
+];
+
+$accountPages = [
+    'profile' => ['Profile', '◍', 'profile.php'],
+    'settings' => ['Settings', '⚙', 'settings.php']
 ];
 ?>
 <aside class="sidebar" id="sidebar">
@@ -12,6 +18,12 @@ $workspacePages = [
     <div class="side-label">WORKSPACE</div>
     <nav class="nav-links" aria-label="Workspace">
         <?php foreach ($workspacePages as $key => [$label, $symbol, $url]): ?>
+            <a href="<?= $url ?>" <?= $activePage === $key ? 'class="active" aria-current="page"' : '' ?>><span aria-hidden="true"><?= $symbol ?></span> <?= $label ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <div class="side-label">ACCOUNT</div>
+    <nav class="nav-links" aria-label="Account">
+        <?php foreach ($accountPages as $key => [$label, $symbol, $url]): ?>
             <a href="<?= $url ?>" <?= $activePage === $key ? 'class="active" aria-current="page"' : '' ?>><span aria-hidden="true"><?= $symbol ?></span> <?= $label ?></a>
         <?php endforeach; ?>
     </nav>

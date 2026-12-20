@@ -4,6 +4,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/includes/require-login.php';
 
 $username = htmlspecialchars($currentUsername, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$pageTitle = 'Appliances';
 $activePage = 'appliances';
 ?>
 <!DOCTYPE html>
@@ -12,14 +13,16 @@ $activePage = 'appliances';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Appliances | PowerWatch</title>
-    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/ewia-bridge.css">
     <link rel="stylesheet" href="appliances.css">
 </head>
 <body>
-    <?php include __DIR__ . '/includes/topnav.php'; ?>
-
-    <main class="wrap">
-        <div class="overview"><h1>Appliances</h1></div>
+    <div class="app-shell">
+        <?php include __DIR__ . '/includes/ewia-sidebar.php'; ?>
+        <main class="main">
+            <?php include __DIR__ . '/includes/ewia-header.php'; ?>
+            <p id="ewiaShellStatus" class="form-status" role="status"></p>
         <p class="appliance-banner">Estimates from the watts and hours you entered. Your meter only measures the total.</p>
         <div class="appliance-layout">
             <form class="card tracker-form" id="manage-appliance" aria-labelledby="appliance-editor-title">
@@ -60,7 +63,8 @@ $activePage = 'appliances';
         </div>
         <noscript><p>Enable JavaScript to manage appliances.</p></noscript>
     </main>
+    </div>
     <script type="module" src="assets/js/manage-appliances.js"></script>
-    <script type="module" src="assets/js/signout.js"></script>
+    <script type="module" src="assets/js/ewia-shell.js"></script>
 </body>
 </html>
