@@ -1,23 +1,2 @@
-# macOS Finder metadata
 .DS_Store
-.AppleDouble
-.LSOverride
-._*
-
-# Windows
-Thumbs.db
-Desktop.ini
-
-# Editors
-.idea/
-.vscode/
-*.swp
-*~
-
-# Local configuration that must not be shared (task 18.1 will add config.php)
-api/config/config.php
-config.php
-
-# Local logs and scratch files
-*.log
-/tmp/
+**/.DS_Store

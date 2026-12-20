@@ -1,0 +1,26 @@
+[hidden] { display: none !important; }
+.household-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.household-grid > * { align-self: start; }
+.household-list { margin: 0; padding: 0; list-style: none; }
+.household-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding-block: .6rem;
+    overflow-wrap: anywhere;
+}
+.household-list li + li { border-top: 1px solid var(--line); }
+.household-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.household-submit { margin-top: 1rem; }
+.household-message:empty { display: none; }
+.household-message.error { color: var(--red); }
+.household-muted { color: var(--muted); }
+.sidebar .logout-link { border: 0; background: transparent; }
+button:disabled { cursor: wait; opacity: .65; }
+
+@media (max-width: 760px) {
+    .household-grid { grid-template-columns: 1fr; }
+    .topbar .user-chip { display: none; }
+}

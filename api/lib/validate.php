@@ -21,8 +21,11 @@ function num($in, $field, $min, $max, $label) {
 }
 
 function dateNotFuture($in, $field, $label) {
-    $v = trim((string) $in);
+    if (!is_string($in) || !preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $in)) {
+        fail("Enter a valid date for $label.", 400, $field);
+    }
 
+    $v = $in;
     $date = DateTime::createFromFormat('!Y-m-d', $v);
     $errors = DateTime::getLastErrors();
 
@@ -42,7 +45,11 @@ function dateNotFuture($in, $field, $label) {
 }
 
 function text($in, $field, $min, $max, $label) {
-    $v = trim((string) $in);
+    if (!is_string($in)) {
+        fail("Enter text for $label.", 400, $field);
+    }
+
+    $v = trim($in);
     $length = mb_strlen($v);
 
     if ($length < $min || $length > $max) {
@@ -53,9 +60,9 @@ function text($in, $field, $min, $max, $label) {
 }
 
 function email($in, $field) {
-    $v = strtolower(trim((string) $in));
+    $v = is_string($in) ? strtolower(trim($in)) : '';
 
-    if (!filter_var($v, FILTER_VALIDATE_EMAIL)) {
+    if (strlen($v) > 100 || !filter_var($v, FILTER_VALIDATE_EMAIL)) {
         fail('Enter a valid email address.', 400, $field);
     }
 
@@ -74,4 +81,21 @@ function twoDecimals($value, $field, $label) {
     }
 
     return (float) $v;
+}
+
+function meterId($input) {
+    if (!is_string($input)) {
+        fail('Enter your meter ID as text.', 400, 'meterId');
+    }
+
+    $id = trim($input);
+    if ($id === '') {
+        return null;
+    }
+
+    if (!preg_match('/\A[A-Za-z0-9][A-Za-z0-9-]{0,31}\z/', $id)) {
+        fail('Use up to 32 letters, numbers, or hyphens, starting with a letter or number.', 400, 'meterId');
+    }
+
+    return $id;
 }

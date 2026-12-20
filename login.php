@@ -1,14 +1,40 @@
 <?php
-// A visitor who is already signed in has no reason to see this page.
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_start();
 
-if (isset($_SESSION['user_id'])) {
-    header('Location: dashboard.php');
-    exit;
-}
+require_once __DIR__ . '/api/lib/login.php';
 
 header('Cache-Control: no-store');
+
+$email = '';
+$errorMessage = '';
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'POST') {
+    $inputEmail = $_POST['email'] ?? null;
+    $email = is_string($inputEmail) ? trim($inputEmail) : '';
+
+    try {
+        authenticate($inputEmail, $_POST['password'] ?? null);
+        header('Location: dashboard.php', true, 303);
+        exit;
+    } catch (InvalidArgumentException $error) {
+        http_response_code(400);
+        $errorMessage = $error->getMessage();
+    } catch (DomainException $error) {
+        http_response_code(401);
+        $errorMessage = $error->getMessage();
+    } catch (PDOException $error) {
+        error_log('PowerWatch login: ' . $error->getMessage());
+        http_response_code(500);
+        $errorMessage = 'The PowerWatch database is unavailable.';
+    } catch (RuntimeException $error) {
+        http_response_code(500);
+        $errorMessage = 'Could not start your sign-in session.';
+    }
+} elseif ($method !== 'GET') {
+    header('Allow: GET, POST');
+    http_response_code(405);
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,44 +58,25 @@ header('Cache-Control: no-store');
         <section class="auth-form-side" aria-labelledby="loginHeading">
             <div class="auth-form">
                 <h2 id="loginHeading">Welcome back</h2>
-                <form id="loginForm" action="api/auth/login.php" method="post">
+                <form action="login.php" method="post">
                     <div class="field">
                         <label for="loginEmail">Email address</label>
-                        <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+                        <input id="loginEmail" name="email" value="<?= htmlspecialchars($email, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" maxlength="100" type="email" autocomplete="username" required>
                     </div>
                     <div class="field">
                         <label for="loginPassword">Password</label>
                         <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
                     </div>
+                    <?php if ($errorMessage !== ''): ?>
+                        <p id="loginError" class="auth-error" role="alert"><?= htmlspecialchars($errorMessage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                    <?php endif; ?>
                     <button class="btn" type="submit">Sign in →</button>
                 </form>
-                <noscript><p>Enable JavaScript to sign in.</p></noscript>
                 <div class="auth-switch">
                     New to PowerWatch? <a href="signup.php">Create an account</a>
                 </div>
             </div>
         </section>
     </div>
-    <script src="assets/js/api.js"></script>
-    <script>
-        const signInForm = document.getElementById('loginForm');
-        const submitButton = signInForm.querySelector('button[type="submit"]');
-
-        signInForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            clearFieldErrors(signInForm);
-            submitButton.disabled = true;
-
-            const result = await api('auth/login.php', formValues(signInForm));
-
-            if (result.ok === true) {
-                window.location.assign('dashboard.php');
-                return;
-            }
-
-            showFieldError(signInForm, result.field, result.error);
-            submitButton.disabled = false;
-        });
-    </script>
 </body>
 </html>

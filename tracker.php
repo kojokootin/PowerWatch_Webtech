@@ -92,8 +92,8 @@ $currentPage = 'tracker';
         </div>
     </main>
 
-    <script src="assets/js/api.js"></script>
-    <script>
+    <script type="module">
+        import { api, formValues, withNumbers, showFieldError, clearFieldErrors, cedi, kwh, today, showToast } from "./assets/js/api.js";
         const trackerError = document.getElementById('tracker-error');
 
         /**

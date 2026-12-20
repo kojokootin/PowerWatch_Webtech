@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     fail('Use POST.', 405);
 }
 
-$me = requireLogin();
+$me = requireManager();
 $in = body();
 
 $monthlyBudgetGhs = twoDecimals(
@@ -24,30 +24,24 @@ $tariffGhsPerKwh = twoDecimals(
     'Tariff'
 );
 
-$st = db()->prepare(
-    'UPDATE settings
-     SET monthly_budget = ?, tariff_per_kwh = ?
-     WHERE user_id = ?'
-);
-
-$st->execute([
-    $monthlyBudgetGhs,
-    $tariffGhsPerKwh,
-    $me['user_id']
-]);
-
-if ($st->rowCount() === 0) {
-    $st = db()->prepare(
-        'SELECT user_id
-         FROM settings
-         WHERE user_id = ?'
+$database = null;
+try {
+    $database = db();
+    $householdId = startHouseholdWrite($database, $me['user_id'], true);
+    $update = $database->prepare(
+        'UPDATE settings SET monthly_budget = ?, tariff_per_kwh = ? WHERE household_id = ?'
     );
-
-    $st->execute([$me['user_id']]);
-
-    if (!$st->fetch()) {
-        fail('User settings not found.', 404);
+    $update->execute([$monthlyBudgetGhs, $tariffGhsPerKwh, $householdId]);
+    if ($update->rowCount() === 0) {
+        $query = $database->prepare('SELECT household_id FROM settings WHERE household_id = ?');
+        $query->execute([$householdId]);
+        if ($query->fetchColumn() === false) {
+            throw new HouseholdError('Household settings not found.', 404);
+        }
     }
+    $database->commit();
+} catch (RuntimeException $error) {
+    householdRequestError($database, $error);
 }
 
 ok([

@@ -76,10 +76,11 @@ try {
         }
 
         $query = $pdo->prepare(
-            'INSERT INTO appliances (user_id, name, category, rated_power_w, hours_per_day, quantity)
-             VALUES (?, ?, ?, ?, ?, ?)'
+            // household_id is NOT NULL since task 16 (access sharing).
+            'INSERT INTO appliances (user_id, household_id, name, category, rated_power_w, hours_per_day, quantity)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
         );
-        $query->execute([$me['user_id'], $name, $category, $ratedPowerW, $hoursPerDay, $quantity]);
+        $query->execute([$me['user_id'], $me['household_id'], $name, $category, $ratedPowerW, $hoursPerDay, $quantity]);
 
         $id = (int) $pdo->lastInsertId();
         $created = true;

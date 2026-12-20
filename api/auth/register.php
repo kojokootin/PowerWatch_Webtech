@@ -11,9 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $in = body();
 
-$username = trim((string) ($in['username'] ?? ''));
+$username = text($in['username'] ?? '', 'username', 3, 50, 'Username');
 
-// One message covers both the length and the allowed characters.
 if (!preg_match('/^[A-Za-z0-9_]{3,50}$/', $username)) {
     fail('Username must be 3 to 50 letters, numbers or underscores.', 400, 'username');
 }
@@ -23,8 +22,8 @@ $email = email($in['email'] ?? null, 'email');
 $password = $in['password'] ?? null;
 $confirmPassword = $in['confirmPassword'] ?? null;
 
-if (!is_string($password) || strlen($password) < 8) {
-    fail('Password must be at least 8 characters.', 400, 'password');
+if (!is_string($password) || strlen($password) < 8 || strlen($password) > 72 || str_contains($password, chr(0))) {
+    fail('Use a password between 8 and 72 bytes.', 400, 'password');
 }
 
 if (!is_string($confirmPassword) || $password !== $confirmPassword) {
@@ -37,6 +36,7 @@ if (!in_array($role, ['student', 'household_manager'], true)) {
     fail('Choose who this account is for.', 400, 'role');
 }
 
+$meterId = meterId($in['meterId'] ?? '');
 $meterKwh = num($in['meterKwh'] ?? null, 'meterKwh', 0, 999999, 'Current meter reading');
 
 $openingCreditGhs = twoDecimals(
@@ -60,7 +60,7 @@ $usualTopUpDays = num(
 );
 
 if ((int) $usualTopUpDays != $usualTopUpDays) {
-    fail('Days it usually lasts must be a whole number.', 400, 'usualTopUpDays');
+    fail('Usual top-up days must be a whole number.', 400, 'usualTopUpDays');
 }
 
 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -80,7 +80,7 @@ try {
         $st->execute([$username]);
 
         if ($st->fetch()) {
-            fail('That username is taken. Try another.', 409, 'username');
+            fail('This username is already taken.', 409, 'username');
         }
 
         fail('An account with this email already exists.', 409, 'email');
@@ -101,28 +101,32 @@ try {
     ]);
 
     $userId = (int) $pdo->lastInsertId();
+    $householdId = createHomeHousehold($pdo, $userId, $username);
 
     $st = $pdo->prepare(
         'INSERT INTO settings
-         (user_id, tariff_per_kwh, monthly_budget, opening_credit,
+         (user_id, household_id, meter_id, tariff_per_kwh, monthly_budget, opening_credit,
           opening_credit_at, usual_topup_amount, usual_topup_days)
-         VALUES (?, 1.2000, 250.00, ?, NOW(), ?, ?)'
+         VALUES (?, ?, ?, 1.2000, 250.00, ?, NOW(), ?, ?)'
     );
 
     $st->execute([
         $userId,
+        $householdId,
+        $meterId,
         $openingCreditGhs,
         $usualTopUpGhs,
         $usualTopUpDays
     ]);
 
     $st = $pdo->prepare(
-        'INSERT INTO readings (user_id, kwh, reading_date, note)
-         VALUES (?, ?, CURDATE(), ?)'
+        'INSERT INTO readings (user_id, household_id, kwh, reading_date, note)
+         VALUES (?, ?, ?, CURDATE(), ?)'
     );
 
     $st->execute([
         $userId,
+        $householdId,
         $meterKwh,
         'Starting reading'
     ]);
@@ -140,6 +144,10 @@ try {
 
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
+    }
+
+    if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+        fail('That username or email is already in use.', 409);
     }
 
     error_log('PowerWatch registration: ' . $e->getMessage());

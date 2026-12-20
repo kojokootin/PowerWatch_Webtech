@@ -1,6 +1,42 @@
-/* Extra styles for the sign-up form, on top of login.css. */
+.signup-page {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
 
-.field select {
+.signup-page .auth-form {
+    max-width: 38rem;
+}
+
+.signup-page fieldset {
+    min-width: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.signup-page legend {
+    padding: 0;
+    margin-bottom: 1rem;
+    font-size: 1.125rem;
+    font-weight: 750;
+}
+
+.signup-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.signup-fields .field {
+    align-content: start;
+    margin: 0;
+}
+
+.signup-fields small {
+    color: #42574d;
+    line-height: 1.4;
+}
+
+.signup-fields select {
     width: 100%;
     min-height: 3rem;
     padding: .75rem;
@@ -11,23 +47,34 @@
     font: inherit;
 }
 
-.auth-form-side {
-    align-items: start;
-}
-
-.hint {
+#signupError {
     margin: 0;
-    color: #46594f;
-    font-size: .9rem;
-    line-height: 1.45;
+    color: #9f251a;
+    font-size: .95rem;
 }
 
-.group-heading {
-    margin: 2rem 0 .35rem;
-    font-size: 1.05rem;
-    letter-spacing: -.01em;
+#signupError:not(:empty) {
+    margin-bottom: 1rem;
 }
 
-.group-hint {
-    margin-bottom: 1.25rem;
+@media (max-width: 780px) {
+    .signup-page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .signup-fields {
+        grid-template-columns: 1fr;
+    }
+}
+
+.signup-error {
+    color: #9f251a;
+    margin: .35rem 0 0;
+}
+
+.signup-error:empty {
+    display: none;
 }

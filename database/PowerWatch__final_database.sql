@@ -1,5 +1,12 @@
 SET NAMES utf8mb4;
 
+-- Drop in any order: the household and reader tables added by
+-- households.sql and smart_reader.sql point back at these ones.
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS household_invites;
+DROP TABLE IF EXISTS household_members;
+DROP TABLE IF EXISTS households;
 DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS alerts;
 DROP TABLE IF EXISTS appliances;
@@ -9,6 +16,8 @@ DROP TABLE IF EXISTS readings;
 DROP TABLE IF EXISTS settings;
 DROP TABLE IF EXISTS tips;
 DROP TABLE IF EXISTS users;
+
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. users: one row per account (sign up / log in)
 CREATE TABLE users (
@@ -26,6 +35,7 @@ CREATE TABLE users (
 -- 2. settings: one row per user (1:1) holding tariff and monthly budget
 CREATE TABLE settings (
     user_id             INT UNSIGNED NOT NULL, -- PK and FK: enforces one row per user
+    meter_id            VARCHAR(32) NULL, -- prepaid meter number (enoch.nartey)
     tariff_per_kwh      DECIMAL(8,4) NOT NULL DEFAULT 0.0000, -- cedis per kWh
     monthly_budget      DECIMAL(10,2) NOT NULL DEFAULT 0.00, -- cedis per month
     opening_credit      DECIMAL(10,2) NOT NULL DEFAULT 0.00,

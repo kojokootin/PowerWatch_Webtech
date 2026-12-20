@@ -151,7 +151,10 @@ checkThat('4', 'register.php is public', callSignedOut('auth/register.php', [])[
  * 5. No password is stored in a readable form.
  * --------------------------------------------------------------------- */
 
-reseed();
+// false: keep the hashes the seed file ships, instead of the harness password.
+// This block is checking the seed's own bcrypt hashes, so they must not be
+// overwritten first.
+reseed(false);
 $rows = pdo()->query('SELECT username, password_hash FROM users')->fetchAll();
 
 foreach ($rows as $row) {

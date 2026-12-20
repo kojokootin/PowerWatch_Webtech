@@ -144,3 +144,36 @@ function connectLogout() {
 }
 
 document.addEventListener('DOMContentLoaded', connectLogout);
+
+/* ------------------------------------------------- shared module exports */
+
+/**
+ * Lower-level helper used by the EWIA pages, which want the raw Response
+ * alongside the decoded body. api() above is the friendlier wrapper.
+ */
+export async function request(url, data) {
+    const options = { credentials: 'same-origin' };
+
+    if (data !== undefined) {
+        options.method = 'POST';
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(url, options);
+    const result = await response.json();
+    return { response, result };
+}
+
+export {
+    api,
+    formValues,
+    withNumbers,
+    showFieldError,
+    clearFieldErrors,
+    cedi,
+    kwh,
+    today,
+    showToast,
+    connectLogout
+};

@@ -1,3 +1,5 @@
+/* @author enoch.nartey */
+
 -- PowerWatch sample data
 -- Run after importing PowerWatch__final_database.sql
 

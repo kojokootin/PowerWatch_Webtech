@@ -183,3 +183,6 @@ body {
         padding: 2rem 1.5rem;
     }
 }
+
+.auth-error { color: #9f251a; }
+.auth-error:empty { display: none; }

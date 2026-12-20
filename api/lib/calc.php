@@ -86,7 +86,7 @@ function figures(array $settings, array $readings, array $topUps): array
 
         foreach ($topUps as $topUp) {
             if ($topUp['topup_date'] > $openingDay ||
-                ($topUp['topup_date'] === $openingDay && ($topUp['created_at'] ?? '') > $openingAt)) {
+                ($topUp['topup_date'] === $openingDay && ($topUp['created_at'] ?? '') >= $openingAt)) {
                 $credit += (float) $topUp['amount'];
             }
         }

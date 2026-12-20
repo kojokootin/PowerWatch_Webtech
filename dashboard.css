@@ -97,92 +97,92 @@ progress {
 @media (max-width: 560px) {
     .figures { grid-template-columns: 1fr; }
 }
-/* Main navigation in the top bar (task 8.6). */
-.mainnav {
+.account { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; }
+
+.tracker { margin-top: 2.25rem; }
+.tracker h2 { margin: 0 0 1rem; font-size: 1.4rem; }
+.tracker-forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.tracker-form { display: grid; gap: .55rem; }
+.tracker-form h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.tracker-form label { margin-top: .3rem; font-weight: 600; }
+.tracker-form input {
+    min-width: 0;
+    padding: .6rem;
+    border: 1px solid #899d94;
+    border-radius: .4rem;
+    font: inherit;
+    color: inherit;
+}
+.tracker-form button, .logout {
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    padding: .55rem .85rem;
+    background: #17644f;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.tracker-form button { justify-self: start; margin-top: .55rem; }
+.tracker-form button:disabled { opacity: .65; cursor: wait; }
+.logout { border-color: #a7cabc; background: transparent; }
+.form-status { margin: 0; line-height: 1.4; }
+.form-status:empty { display: none; }
+.form-status.error { color: #9f251a; }
+.tracker-form [aria-invalid="true"] { border-color: #9f251a; }
+
+.live-demo { margin-top: 1.5rem; }
+.demo-header {
     display: flex;
     flex-wrap: wrap;
-    gap: .25rem 1.25rem;
-    order: 3;
-    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
 }
-
-.mainnav a {
-    padding: .2rem 0;
-    color: #dcf0e7;
-    font-weight: 650;
-    text-decoration: none;
-    border-bottom: 2px solid transparent;
-}
-
-.mainnav a:hover {
-    text-decoration: underline;
-    text-underline-offset: .25em;
-}
-
-.mainnav a[aria-current="page"] {
-    color: #fff;
-    border-bottom-color: #8fd3b8;
-}
-
-.topbar :focus-visible {
-    outline: 3px solid #b4e4d2;
-    outline-offset: 3px;
-}
-
-@media (min-width: 720px) {
-    .mainnav {
-        order: 0;
-        width: auto;
-        margin-left: auto;
-        margin-right: 1.5rem;
-    }
-}
-
-/* Notice, tip and explainer blocks (Front-End Handoff). */
-.notice {
-    margin: 0 0 1.5rem;
-    padding: .75rem 1rem;
-    border: 1px solid #c9e4d7;
-    border-radius: .5rem;
-    background: #e6f3ed;
-    color: #12513f;
-    line-height: 1.5;
-}
-
-.notice-error {
-    border-color: #f2c7c0;
-    background: #fff1ee;
-    color: #9f251a;
-}
-
-.linkbtn {
-    padding: .6rem 1rem;
-    border-radius: .5rem;
+.demo-header button {
+    border: 0;
+    border-radius: .4rem;
+    padding: .55rem .85rem;
     background: #17644f;
-    color: #fff;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+.demo-readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 2rem;
+    margin-top: 1rem;
+}
+.demo-values, .demo-appliances { margin: 0; }
+.demo-values div, .demo-appliances div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    padding-block: .3rem;
+}
+.demo-values dd, .demo-appliances dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+.demo-readings h3 { margin: 0 0 .35rem; font-size: 1rem; }
+
+.appliance-list {
+    margin-block: .75rem 0;
+    padding-inline-start: 1.25rem;
+    overflow-wrap: anywhere;
 }
 
-.linkbtn:hover { background: #124c3d; }
+.appliance-list:empty { display: none; }
+.appliance-list li + li { margin-top: .45rem; }
 
-.tip, .explainer { margin-top: 1rem; }
-
-.eyebrow {
-    margin: 0 0 .25rem;
-    color: #17644f;
-    font-size: .8rem;
-    font-weight: 750;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-}
-
-.explainer dl { margin: .85rem 0 1rem; }
-.explainer dt { font-weight: 700; }
-
-.explainer dd {
-    margin: .15rem 0 .75rem;
-    color: #46594f;
-    line-height: 1.5;
-}
+.account a { color: inherit; text-underline-offset: .2em; }
