@@ -20,7 +20,7 @@ Sign in with `demo@powerwatch.test` and `Demo1234!` on a freshly seeded local in
 | --- | --- |
 | Sign in | 145 kWh, GH₵174.00 estimated cost, GH₵42.00 credit, 6 days left |
 | Record 18,995 kWh for 26 November 2026 | 152 kWh, GH₵33.60 credit, 4 days left |
-| Record a GH₵100 top-up for 26 November 2026 | GH₵133.60 credit, 19 days left |
+| Record a GHC100 top-up for 26 November 2026 | GH₵133.60 credit, 19 days left |
 | Change the tariff to GH₵1.50 per kWh | GH₵228.00 cost, GH₵88.00 credit, 91.2% of the GH₵250 budget |
 | Sign out and create an account with GH₵50 credit and a GH₵100 top-up lasting 14 days | 7 days left, based on the sign-up estimate |
 
